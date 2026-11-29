@@ -1,0 +1,17 @@
+{
+  "name": "sharded_counter_lab",
+  "version": "1.0.0",
+  "description": "Distributed Sharded Counter in Redis with Asynchronous Background Rollup",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_sharded_counter.js",
+    "test:redis": "node test_redis.js",
+    "benchmark": "node benchmark.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ioredis": "^5.4.2"
+  }
+}
