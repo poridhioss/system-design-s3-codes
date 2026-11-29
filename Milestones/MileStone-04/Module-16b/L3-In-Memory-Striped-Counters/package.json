@@ -1,0 +1,20 @@
+{
+  "name": "in-memory-striped-counter-lab",
+  "version": "1.0.0",
+  "description": "Fixing Single-Counter Bottlenecks with In-Memory Striped Counters",
+  "type": "module",
+  "main": "StripedCounter.js",
+  "scripts": {
+    "test": "node --test test_striped_counter.js",
+    "benchmark": "node benchmark.js"
+  },
+  "keywords": [
+    "striped-counter",
+    "sharedarraybuffer",
+    "atomics",
+    "worker-threads",
+    "system-design"
+  ],
+  "author": "Poridhi",
+  "license": "ISC"
+}
