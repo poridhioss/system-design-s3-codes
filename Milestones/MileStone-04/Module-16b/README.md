@@ -14,6 +14,7 @@ Distributed 64-bit ID generation (Snowflake), striped and sharded counters, Coun
 | **L1** | Bit Manipulation & BigInt Limbs | [`L1-Bit-Manipulation-BigInt`](./L1-Bit-Manipulation-BigInt/) | Pure Node.js 20+ ES Modules (`npm test`) |
 | **L2** | Distributed Snowflake Sequencer | [`L2-Distributed-Snowflake-Sequencer`](./L2-Distributed-Snowflake-Sequencer/) | Express API, Cluster Worker (`npm test`, `npm start`) |
 | **L3** | In-Memory Striped Counters | [`L3-In-Memory-Striped-Counters`](./L3-In-Memory-Striped-Counters/) | `SharedArrayBuffer`, Worker Threads, Benchmark (`npm test`, `npm run benchmark`) |
+| **L4** | Distributed Sharded Counter in Redis | [`L4-Distributed-Sharded-Counter`](./L4-Distributed-Sharded-Counter/) | Redis, Express API, Async Rollup Worker (`npm test`, `npm run benchmark`, `npm start`) |
 
 ## Usage
 Refer to the step-by-step lab guides on the Poridhi platform for execution instructions and walkthroughs.
