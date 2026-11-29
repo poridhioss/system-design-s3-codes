@@ -1,0 +1,29 @@
+{
+  "name": "snowflake-cluster-lab",
+  "version": "1.0.0",
+  "description": "Distributed Snowflake ID Generator in Node.js",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test test_snowflake_cluster.js",
+    "verify": "node verify_snowflake.js",
+    "start": "node server.js",
+    "benchmark": "node benchmark.js"
+  },
+  "keywords": [
+    "snowflake",
+    "distributed-systems",
+    "unique-id",
+    "bigint",
+    "k-sorted",
+    "nodejs"
+  ],
+  "author": "Poridhi Backend Engineering",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
