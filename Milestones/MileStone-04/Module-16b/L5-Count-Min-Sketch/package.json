@@ -1,0 +1,17 @@
+{
+  "name": "count-min-sketch-lab",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tracking Frequent Items in High-Speed Streams with Count-Min Sketch",
+  "scripts": {
+    "test": "node --test test_count_min.js",
+    "benchmark": "node benchmark_cms.js"
+  },
+  "keywords": [
+    "system-design",
+    "count-min-sketch",
+    "probabilistic-data-structures",
+    "heavy-hitters",
+    "min-heap"
+  ]
+}
