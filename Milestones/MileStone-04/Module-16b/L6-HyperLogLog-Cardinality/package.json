@@ -1,0 +1,10 @@
+{
+  "name": "hyperloglog-lab",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Estimating Unique Visitors in Fixed Memory with HyperLogLog",
+  "scripts": {
+    "test": "node --test test_hyperloglog.js",
+    "benchmark": "node benchmark_hll.js"
+  }
+}
