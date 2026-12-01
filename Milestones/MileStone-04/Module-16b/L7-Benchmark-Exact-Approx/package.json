@@ -1,0 +1,18 @@
+{
+  "name": "streaming-analytics-lab",
+  "version": "1.0.0",
+  "description": "Benchmarking Exact vs Approximate Streaming Analytics on 500,000 Events",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_streaming_analytics.js",
+    "test:redis": "node test_redis.js",
+    "generate": "node LogGenerator.js",
+    "benchmark": "node benchmark_analytics.js compare"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ioredis": "^5.4.2"
+  }
+}
