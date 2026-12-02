@@ -1,0 +1,11 @@
+{
+  "name": "event-batching-pipeline-lab",
+  "version": "1.0.0",
+  "description": "Buffering High-Speed Web Events with an In-Memory Ring Buffer",
+  "type": "module",
+  "main": "EventBatcher.js",
+  "scripts": {
+    "test": "node --test test_event_batcher.js",
+    "benchmark": "node benchmark_batcher.js compare"
+  }
+}
