@@ -1,0 +1,21 @@
+{
+  "name": "url-shortener-analytics-lab",
+  "version": "1.0.0",
+  "description": "High-Throughput Real-Time Analytics Engine for a URL Shortener Service",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_redirect_gateway.js",
+    "test:connections": "node test_connections.js",
+    "benchmark": "node benchmark_gateway.js compare"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ioredis": "^5.4.2",
+    "pg": "^8.13.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

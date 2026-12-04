@@ -19,6 +19,7 @@ Distributed 64-bit ID generation (Snowflake), striped and sharded counters, Coun
 | **L6** | Estimating Unique Visitors with HyperLogLog | [`L6-HyperLogLog-Cardinality`](./L6-HyperLogLog-Cardinality/) | 16 KB `Uint8Array`, Dual-Seed MurmurHash3, `Math.clz32`, Harmonic Mean (`npm test`, `npm run benchmark`) |
 | **L7** | Benchmarking Exact vs Approximate Analytics | [`L7-Benchmark-Exact-Approx`](./L7-Benchmark-Exact-Approx/) | Chunked NDJSON Streamer, Dual CMS + HLL, Cloud Redis `PFADD` Pipeline, 3-Way Benchmark, Express API (`npm test`, `npm run benchmark`, `npm start`) |
 | **L8** | Buffering High-Speed Web Events with an In-Memory Ring Buffer | [`L8-Ring-Buffer-Batching`](./L8-Ring-Buffer-Batching/) | Fixed Circular Ring Buffer, V8 Slot Nulling, Dual-Trigger `EventBatcher`, Backpressure & Isolated Benchmarks (`npm test`, `npm run benchmark`) |
+| **L9** | Building a High-Throughput URL Redirect Service with Real-Time Analytics | [`L9-URL-Shortener-Analytics-Engine`](./L9-URL-Shortener-Analytics-Engine/) | Express Gateway, PostgreSQL `short_links`, L1/L2 Cache-Aside, Ring Buffer Batching, 16-Shard Counters, CMS + HLL (`npm test`, `npm run benchmark`, `npm start`) |
 
 ## Usage
 Refer to the step-by-step lab guides on the Poridhi platform for execution instructions and walkthroughs.
