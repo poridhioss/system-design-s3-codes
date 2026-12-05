@@ -34,9 +34,11 @@ export function createRedisClient(customOptions = {}) {
     host,
     port,
     connectTimeout: 5000,
-    commandTimeout: Number(customOptions.commandTimeoutMs ?? 5000),
+    commandTimeout: Number(customOptions.commandTimeoutMs ?? 10000),
     keepAlive: 30000,
     noDelay: true,
+    enableReadyCheck: false,
+    disableClientInfo: true,
     maxRetriesPerRequest: 2,
     retryStrategy: (times) => {
       if (times > 3) {
@@ -61,6 +63,8 @@ export function createRedisClient(customOptions = {}) {
       console.error("[ERROR] Redis Authentication Failed: Verify REDIS_USERNAME and REDIS_PASSWORD in redisClient.js.");
     } else if (err.message.includes("ECONNREFUSED") || err.message.includes("ETIMEDOUT")) {
       console.error(`[ERROR] Connection Refused at ${host}:${port}. Verify your Redis instance is active in the Lab Database panel.`);
+    } else {
+      console.error(`[ERROR] Redis Connection Error (${err.code || err.name || "ERR"}): ${err.message}`);
     }
   });
 

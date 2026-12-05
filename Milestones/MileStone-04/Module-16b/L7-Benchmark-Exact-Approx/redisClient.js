@@ -33,8 +33,12 @@ export function createRedisClient(customOptions = {}) {
   const clientConfig = {
     host,
     port,
-    username,
     connectTimeout: 5000,
+    commandTimeout: Number(customOptions.commandTimeoutMs ?? 10000),
+    keepAlive: 30000,
+    noDelay: true,
+    enableReadyCheck: false,
+    disableClientInfo: true,
     maxRetriesPerRequest: 2,
     retryStrategy: (times) => {
       if (times > 3) {
@@ -45,6 +49,9 @@ export function createRedisClient(customOptions = {}) {
     lazyConnect: true
   };
 
+  if (username) {
+    clientConfig.username = username;
+  }
   if (password) {
     clientConfig.password = password;
   }
@@ -56,6 +63,8 @@ export function createRedisClient(customOptions = {}) {
       console.error("[ERROR] Redis Authentication Failed: Verify REDIS_USERNAME and REDIS_PASSWORD in redisClient.js.");
     } else if (err.message.includes("ECONNREFUSED")) {
       console.error(`[ERROR] Connection Refused at ${host}:${port}. Verify your Redis instance is active in the Poridhi Database panel.`);
+    } else {
+      console.error(`[ERROR] Redis Connection Error (${err.code || err.name || "ERR"}): ${err.message}`);
     }
   });
 
