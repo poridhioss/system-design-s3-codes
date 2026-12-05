@@ -91,16 +91,19 @@ test("Suite 2: Cloud PostgreSQL Persistence & L1/L2 Cache-Aside Hierarchy", { ti
   const createdTestCodes = [];
 
   t.after(async () => {
-    for (const code of createdTestCodes) {
-      await pool.query("DELETE FROM short_links WHERE short_code = $1", [code]).catch(() => {});
-      await redis.del(`test:l9:s2:url:${code}`).catch(() => {});
-    }
     try {
-      await redis.quit();
-    } catch {
-      redis.disconnect();
+      for (const code of createdTestCodes) {
+        await pool.query("DELETE FROM short_links WHERE short_code = $1", [code]).catch(() => {});
+        await redis.del(`test:l9:s2:url:${code}`).catch(() => {});
+      }
+    } finally {
+      try {
+        await redis.quit();
+      } catch {
+        redis.disconnect();
+      }
+      await pool.end().catch(() => {});
     }
-    await pool.end().catch(() => {});
   });
 
   await redis.connect();
@@ -161,12 +164,16 @@ test("Suite 3: Single-Pipeline Multi-URL Batching, Dirty Rollup & Fixed-Memory S
   });
 
   t.after(async () => {
-    await pipeline.shutdown();
-    await pipeline.resetAnalytics({ clearRedis: true });
     try {
-      await redis.quit();
-    } catch {
-      redis.disconnect();
+      await pipeline.shutdown();
+      await pipeline.resetAnalytics({ clearRedis: true }).catch(() => {});
+    } finally {
+      pipeline.rollupWorker.stop();
+      try {
+        await redis.quit();
+      } catch {
+        redis.disconnect();
+      }
     }
   });
 
@@ -218,13 +225,18 @@ test("Suite 4: Unified Express Gateway HTTP 302, ?trace=1, 404 Guard, Naive vs P
   const createdSlugs = [];
 
   t.after(async () => {
-    for (const slug of createdSlugs) {
-      await ctx.dbPool.query("DELETE FROM short_links WHERE short_code = $1", [slug]).catch(() => {});
+    try {
+      for (const slug of createdSlugs) {
+        await ctx.dbPool.query("DELETE FROM short_links WHERE short_code = $1", [slug]).catch(() => {});
+      }
+      await ctx.telemetry.resetAnalytics({ clearRedis: true }).catch(() => {});
+      await ctx.urlStore.evictCaches({ clearL1: true, clearL2: true }).catch(() => {});
+    } finally {
+      ctx.telemetry.rollupWorker.stop();
+      server.closeAllConnections?.();
+      await new Promise((resolve) => server.close(resolve));
+      await ctx.shutdown();
     }
-    await ctx.telemetry.resetAnalytics({ clearRedis: true });
-    await ctx.urlStore.evictCaches({ clearL1: true, clearL2: true });
-    await new Promise((resolve) => server.close(resolve));
-    await ctx.shutdown();
   });
 
   await t.test("POST /links mints Snowflake ID + Base62 code and GET /:shortCode emits real 302", async () => {
