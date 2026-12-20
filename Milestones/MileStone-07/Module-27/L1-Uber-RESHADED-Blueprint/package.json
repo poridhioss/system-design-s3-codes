@@ -1,0 +1,13 @@
+{
+  "name": "uber-reshaded-explorer",
+  "version": "1.0.0",
+  "description": "Interactive Uber RESHADED Capacity and Flow Engine for Poridhi System Design M27-L1",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_capacity_engine.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

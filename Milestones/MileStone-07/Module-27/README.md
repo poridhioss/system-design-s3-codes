@@ -9,3 +9,9 @@ Geospatial indexing with H3/S2, real-time driver location updates, and low-laten
 
 ## Usage
 Refer to the step-by-step lab guides on the Poridhi platform for execution instructions and walkthroughs.
+
+## Labs
+
+| Lab | Code | Run |
+| --- | --- | --- |
+| M27-L1 | [Uber RESHADED Blueprint](L1-Uber-RESHADED-Blueprint/) | Run `npm install`, `npm test` and `npm start` in the lab folder. Open port `3001` for the explorer. |
