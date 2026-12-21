@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station pickup · Road ETA explorer</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --page: #101517;
+  --surface: #181f22;
+  --border: #364246;
+  --text: #f1f3ee;
+  --soft: #b3c1c5;
+  --mint: #71e6c3;
+  --amber: #ffbc6b;
+  --danger: #ff9185;
+  --land: #182629;
+  --block: #263639;
+  --minor: #394a4e;
+  --water: #123954;
+  --wave: #25516c;
+  --outline: #0e191e;
+  --label: #c0d4d8;
+  --mapink: #fff;
+  --road: #637376;
+  --a: #ffba6a;
+  --b: #5ee3bc;
+  --cyan: #79d4ff;
+  --hot: #ff7569;
+}
+:root.light {
+  color-scheme: light;
+  --page: #f5f4ed;
+  --surface: #fffefa;
+  --border: #cdd5d1;
+  --text: #17292c;
+  --soft: #475e64;
+  --mint: #006e5b;
+  --amber: #924700;
+  --danger: #b32c1c;
+  --land: #e8ece4;
+  --block: #dae1d6;
+  --minor: #c4cec4;
+  --water: #b6dce9;
+  --wave: #97ccdf;
+  --outline: #f6f8f4;
+  --label: #39545c;
+  --mapink: #183538;
+  --road: #96a29a;
+  --a: #ae5603;
+  --b: #00745e;
+  --cyan: #1668b3;
+  --hot: #cc3021;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font:
+    16px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+button,
+select,
+input {
+  font: inherit;
+  accent-color: var(--mint);
+}
+button,
+select {
+  min-height: 43px;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-weight: 550;
+}
+select {
+  background: var(--surface);
+  max-width: 100%;
+}
+button:hover:not(:disabled),
+select:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+button:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.primary {
+  background: var(--mint);
+  color: var(--page);
+  border-color: transparent;
+  font-weight: 700;
+}
+button.primary:hover:not(:disabled) {
+  color: var(--page);
+  filter: brightness(1.1);
+}
+button svg,
+.caption svg {
+  width: 19px;
+  height: 19px;
+  vertical-align: -4px;
+  margin-right: 7px;
+}
+[hidden] {
+  display: none !important;
+}
+main,
+header > div {
+  max-width: 1340px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 60px);
+}
+header {
+  border-bottom: 1px solid var(--border);
+}
+header > div,
+.row,
+.titlebar,
+.caption,
+nav,
+.transport,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header > div {
+  height: 68px;
+}
+.brand {
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.4px;
+}
+.end {
+  margin-left: auto;
+}
+#theme {
+  padding: 8px 11px;
+}
+#theme svg {
+  margin: 0;
+}
+.titlebar {
+  justify-content: space-between;
+  margin: 26px 0 22px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    normal clamp(33px, 3.6vw, 52px) / 1.12 Georgia,
+    serif;
+  letter-spacing: -1.4px;
+}
+.titlebar p {
+  margin-top: 7px;
+  color: var(--soft);
+}
+.small,
+small {
+  font-size: 14px;
+  color: var(--soft);
+}
+#status {
+  font-size: 14px;
+  color: var(--soft);
+}
+#status:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  margin-right: 7px;
+}
+#status.off:before {
+  background: var(--danger);
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  gap: 20px;
+  align-items: start;
+}
+figure {
+  margin: 0;
+}
+.mapbox,
+aside {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+}
+#map {
+  width: 100%;
+  display: block;
+  background: var(--land);
+}
+#map text {
+  font:
+    600 16px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  fill: var(--mapink);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+#map .roadname {
+  font:
+    italic 19px Georgia,
+    serif;
+  fill: var(--label);
+}
+#map .tag {
+  font: bold 19px monospace;
+  stroke: none;
+  fill: #10191d;
+}
+.light #map .tag {
+  fill: white;
+}
+#map .river {
+  fill: var(--label);
+  stroke: var(--water);
+  font:
+    italic 20px Georgia,
+    serif;
+}
+#map .trace {
+  stroke-dasharray: 2 98;
+  stroke-dashoffset: 2;
+  animation: travel 1.65s ease-out 2;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: -98;
+  }
+}
+.caption {
+  padding: 13px 18px;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--soft);
+}
+.caption b,
+output,
+td,
+.num {
+  font:
+    600 15px ui-monospace,
+    Menlo,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+#explain {
+  padding: 16px 20px;
+  border-left: 3px solid var(--mint);
+  font-size: 15px;
+  background: var(--surface);
+  margin-top: 12px;
+  animation: enter 0.22s ease-out;
+}
+#explain strong {
+  display: block;
+  color: var(--mint);
+  margin-bottom: 4px;
+}
+@keyframes enter {
+  from {
+    opacity: 0.3;
+    transform: translateY(-6px);
+  }
+}
+nav {
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+nav button {
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  flex: 1;
+  font-size: 15px;
+  min-height: 52px;
+  padding: 10px 6px;
+  color: var(--soft);
+}
+nav button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+section {
+  padding: 19px 20px;
+}
+section h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  letter-spacing: -0.4px;
+}
+aside p {
+  color: var(--soft);
+  font-size: 14px;
+  margin: 8px 0 13px;
+}
+.row {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.row label,
+.row span {
+  font-weight: 550;
+}
+.row select {
+  padding: 6px;
+  max-width: 65%;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 0;
+  height: 26px;
+}
+.controls {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.controls button {
+  font-size: 15px;
+  padding: 7px 11px;
+  flex: auto;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 18px 0;
+}
+.full {
+  width: 100%;
+  margin: 6px 0;
+}
+#timer {
+  display: block;
+  min-height: 22px;
+}
+#result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.carline {
+  padding: 14px 18px;
+  min-width: 0;
+}
+.carline + .carline {
+  border-left: 1px solid var(--border);
+}
+.carline strong {
+  font-size: 19px;
+}
+.carline .num {
+  font-size: 21px;
+}
+.carline .row {
+  margin: 0 0 4px;
+}
+.carline small {
+  display: block;
+}
+.carline svg {
+  width: 31px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+#warning {
+  padding: 10px 0;
+  color: var(--danger);
+}
+footer {
+  margin: 17px 0 36px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#story {
+  background: #101d31;
+  color: #f5f8fc;
+  max-width: min(94vw, 890px);
+  padding: 12px 18px 16px;
+  border: 1px solid #50627c;
+  border-radius: 16px;
+  max-height: 95dvh;
+}
+#story::backdrop {
+  background: #02090dc9;
+}
+#story button,
+#story select {
+  background: #18283f;
+  color: white;
+  border: 1px solid #5e728a;
+  font-size: 15px;
+}
+#film svg {
+  width: 100%;
+  max-height: 60dvh;
+  height: auto;
+  display: block;
+}
+#story p {
+  margin: 10px 0;
+  min-height: 46px;
+}
+.transport {
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.transport button {
+  padding: 8px 12px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+td,
+th {
+  font-size: 13px;
+  text-align: right;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--border);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  font: inherit;
+}
+#log {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#probe {
+  margin-top: 12px;
+}
+@media (max-width: 960px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 12px;
+  }
+  .carline .row {
+    align-items: start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  section {
+    padding: 16px;
+  }
+  main,
+  header > div {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 800px) {
+  .work {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .titlebar {
+    margin: 18px 0 14px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .titlebar p {
+    font-size: 14px;
+  }
+  header > div {
+    height: 58px;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .caption,
+  .carline {
+    padding: 10px 12px;
+  }
+  .carline strong {
+    font-size: 16px;
+  }
+  .carline .num {
+    font-size: 18px;
+  }
+  .carline small {
+    font-size: 13px;
+  }
+  #map .roadname {
+    font-size: 23px;
+  }
+  #map text {
+    font-size: 22px;
+  }
+  .caption {
+    font-size: 13px;
+    gap: 6px 12px;
+  }
+  .caption b {
+    font-size: 13px;
+  }
+  #story {
+    padding: 8px;
+  }
+  #story .transport {
+    gap: 5px;
+  }
+  #story .transport button {
+    padding: 6px 9px;
+  }
+  #status {
+    font-size: 12px;
+  }
+  #story p {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body > :not(dialog) *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<header><div><strong class="brand"><svg width="32" height="33" viewBox="0 0 32 33" aria-hidden="true"><path d="M6 24Q12 18 6 12T20 6Q30 10 24 18L18 26" stroke="var(--mint)" stroke-width="3" fill="none"/><circle cx="6" cy="25" r="4" fill="var(--amber)"/><circle cx="18" cy="26" r="4" fill="var(--mint)"/></svg>Road ETA explorer</strong><span id="status" class="end off" role="status">Connecting</span><button id="theme" aria-label="Switch to daylight" title="Switch to daylight"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg></button></div></header>
+<main>
+<div class="titlebar"><div><h1>Who reaches Mina first?</h1><p>Change the roads around the station and compare both pickup times.</p></div>
+<button id="openStory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor"/></svg>Mina’s story</button></div>
+<div class="work">
+<div>
+<figure class="mapbox">
+<svg id="map" viewBox="0 0 760 415" role="img" aria-label="Station district with A across the river and B on the station approach">
+<defs>
+<pattern id="blocks" width="115" height="87" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+<path d="M0 0H115V87H0Z M67 0V87M67 42H115" fill="none" stroke="var(--minor)" stroke-width="3"/>
+<path d="M10 9h41v19H10zM13 39h20v34H13zM40 38h17v35H40zM77 8h30v22H77zM76 53h26v25H76z" fill="var(--block)"/>
+</pattern>
+<pattern id="ripples" width="49" height="35" patternUnits="userSpaceOnUse"><path d="M0 9q12 6 22 0t22 0M8 29q5 3 11 0" fill="none" stroke="var(--wave)" stroke-width="1.4"/></pattern>
+<path id="riverShape" d="M152 -10C109 103 259 165 184 317L114 437H262C369 249 328 191 277 92Q255 39 283-10Z"/>
+<g id="stationIcon"><path d="M-31 9v-28h62V9M-39-20l39-19 39 19Z" fill="var(--land)" stroke="var(--mapink)" stroke-width="3" stroke-linejoin="round"/><path d="M-22 8v-17m14 0V8M8 8v-17M22-9V8" stroke="var(--mapink)" stroke-width="5"/><circle cy="-26" r="5" fill="var(--mint)"/></g>
+</defs>
+<rect width="760" height="415" fill="url(#blocks)"/>
+<use href="#riverShape" fill="var(--water)" stroke="var(--wave)" stroke-width="9"/><use href="#riverShape" fill="url(#ripples)"/>
+<text class="river" x="253" y="272" transform="rotate(-79 253 272)">River</text>
+<g id="roads" stroke-linecap="round" stroke-linejoin="round" fill="none"></g>
+<g id="routes" fill="none" stroke-linecap="round"></g>
+<g id="names"><text x="213" y="37">Bridge</text><text x="465" y="195" class="roadname">Station Road</text><text x="534" y="392" class="roadname">Market Road</text>
+<use href="#stationIcon" x="363" y="178"/><text x="361" y="273">Mina</text>
+<text x="584" y="41" class="roadname">Spur</text>
+</g><g id="marks"></g><g id="cars"></g>
+</svg>
+<div id="result" aria-live="polite"></div>
+<figcaption class="caption"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg><b id="version">–</b></span><span>Visits <b id="visits">–</b></span><span>Roads checked <b id="examined">–</b></span><span>Search <b id="cost">–</b></span></figcaption>
+</figure>
+<div id="explain" hidden aria-live="polite"></div>
+</div>
+<aside>
+<nav aria-label="Experiment"><button data-panel="traffic" aria-pressed="true">Traffic</button><button data-panel="search" aria-pressed="false">Search</button><button data-panel="bench" aria-pressed="false">Benchmark</button></nav>
+<section id="traffic">
+<h2>Road conditions</h2>
+<div class="row"><label for="road">Road</label><select id="road"><option value="station">Station Road</option><option value="market">Market Road</option><option value="spur">Side street</option></select></div>
+<div class="row"><label for="speed">Speed</label><output for="speed" id="speedLabel">20 km/h</output></div>
+<input type="range" min="1" max="90" value="20" id="speed" aria-label="Road speed in kilometers per hour">
+<div class="controls"><button id="apply" class="primary">Apply speed</button><button id="slow">Slow to 4 km/h</button></div>
+<small id="timer">Waiting for traffic data</small>
+<div class="row"><span>River bridge</span><button id="bridge">Close bridge</button></div>
+<hr>
+<div class="controls"><button id="sample">Sample 3 cars</button><button id="reset">Restore roads</button></div>
+<p>Speed reports expire after 30 seconds. The bridge stays closed until you reopen it.</p>
+<button class="full" id="refresh">Run live request</button>
+</section>
+<section hidden id="search">
+<h2>Compare searches</h2>
+<div class="row"><label for="posA">Driver A</label><select id="posA"><option value="A">West bank</option><option value="D">Feeder D</option><option value="F">Outer road F</option></select></div>
+<div class="row"><label for="posB">Driver B</label><select id="posB"><option value="B">Approach</option><option value="J">Junction J</option><option value="M">Market M</option><option value="P">Service road P</option></select></div>
+<div class="row"><label for="limit">Shortlist</label><select id="limit"><option value="2">Both drivers</option><option value="1">Nearest only</option></select></div>
+<div class="row"><label for="method">Algorithm</label><select id="method"><option value="dijkstra">Dijkstra</option><option value="astar">A*</option><option value="reverse">Reverse Dijkstra</option></select></div>
+<button class="primary full" id="runSearch">Run search</button>
+<p>Each search bypasses saved routes. Replay the junctions in the order the server visited them.</p>
+<div class="transport"><button id="prev">Back</button><button id="play">Play</button><button id="next">Next</button><select aria-label="Trace speed" id="rate"><option>1x</option><option>2x</option><option>0.5x</option></select></div>
+<div id="log" aria-live="polite"></div>
+</section>
+<section hidden id="bench">
+<h2>Routing benchmark</h2>
+<p>Run the terminal benchmark in separate processes using isolated keys. Each track checks 100 batches of 50 drivers.</p>
+<button class="primary full" id="measure">Run benchmark</button>
+<p id="benchNotice" role="status"></p>
+<div id="report"></div>
+</section>
+</aside>
+</div>
+<div id="warning" role="alert"></div>
+<footer class="small"><span id="originInfo">Station district · Schematic view</span><span id="time"></span></footer>
+</main>
+<dialog id="story" aria-label="Mina’s station pickup">
+<div class="row"><strong>Mina’s station pickup</strong><button id="closeStory">Close</button></div>
+<div id="film"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" role="img" aria-labelledby="title desc">
+<title id="title">Mina by the river</title>
+<desc id="desc">Mina checks two pickup forecasts. B takes three minutes until Station Road slows to 4 km/h. A now leads at eight minutes. Neither driver has been assigned.</desc>
+<defs><marker id="tipffb767" viewBox="0 0 12 12" refX="10" refY="6" markerUnits="userSpaceOnUse" markerWidth="19" markerHeight="19" orient="auto"><path d="M1 1L11 6 1 11" fill="none" stroke="#ffb767" stroke-width="2.8"/></marker><marker id="tipa2f3ce" viewBox="0 0 12 12" refX="10" refY="6" markerUnits="userSpaceOnUse" markerWidth="19" markerHeight="19" orient="auto"><path d="M1 1L11 6 1 11" fill="none" stroke="#a2f3ce" stroke-width="2.8"/></marker><marker id="tipe24d3a" viewBox="0 0 12 12" refX="10" refY="6" markerUnits="userSpaceOnUse" markerWidth="19" markerHeight="19" orient="auto"><path d="M1 1L11 6 1 11" fill="none" stroke="#e24d3a" stroke-width="2.8"/></marker><linearGradient id="water" x2=".7" y2="1"><stop stop-color="#214b76"/><stop offset="1" stop-color="#0b2249"/></linearGradient><linearGradient id="bank" x2=".2" y2="1"><stop stop-color="#303955"/><stop offset="1" stop-color="#141f34"/></linearGradient><radialGradient id="lamp"><stop stop-color="#ffc978" stop-opacity=".6"/><stop offset="1" stop-color="#ffbe63" stop-opacity="0"/></radialGradient><style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}path{stroke-linecap:round;stroke-linejoin:round}
+.flow{stroke-dasharray:8 6;animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{animation:pulse 2.8s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.22}50%{opacity:1}}
+
+.brakes{animation:pulse 1.8s ease infinite}.traffic{opacity:1;animation:traffic 18s linear infinite}@keyframes traffic{0%,47%{opacity:0}52%,94%{opacity:1}99%,100%{opacity:0}}.routeA{opacity:1;animation:routeA 18s linear infinite}@keyframes routeA{0%,8%{opacity:0}15%,94%{opacity:1}99%,100%{opacity:0}}.routeB{opacity:1;animation:routeB 18s linear infinite}@keyframes routeB{0%,16%{opacity:0}23%,94%{opacity:1}99%,100%{opacity:0}}.first{opacity:0;animation:first 18s linear infinite}@keyframes first{0%,24%{opacity:0}29%,48%{opacity:1}51%,100%{opacity:0}}.last{opacity:1;animation:last 18s linear infinite}@keyframes last{0%,54%{opacity:0}59%,94%{opacity:1}99%,100%{opacity:0}}.tapMark{opacity:0;animation:tapMark 18s linear infinite}@keyframes tapMark{0%,2%{opacity:0}4%,6%{opacity:1}8%,100%{opacity:0}}.tap{transform:translate(4px,4px);animation:tap 18s ease infinite}@keyframes tap{0%,11%,100%{transform:translate(4px,4px)}5%{transform:translate(0,0)}}
+</style></defs>
+<rect x="0" y="0" width="900" height="560" rx="18" fill="#faf8f1" stroke="none" stroke-width="2"/><rect x="0" y="0" width="900" height="560" rx="0" fill="url(#bank)" stroke="none" stroke-width="2"/><path d="M221 -5Q198 105 240 198T220 420L119 565H363L413 391Q449 306 379 159Q348 82 406-5" fill="url(#water)" stroke="#607497" stroke-width="5" /><path d="M249 12l10 -1" fill="none" stroke="#b29879" stroke-width="2" /><path d="M286 28l15 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M323 44l20 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M275 60l25 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M312 76l10 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M264 92l15 -1" fill="none" stroke="#b29879" stroke-width="2" /><path d="M301 108l20 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M253 124l25 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M290 140l10 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M327 156l15 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M279 172l20 -1" fill="none" stroke="#b29879" stroke-width="2" /><path d="M316 188l25 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M268 204l10 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M305 220l15 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M257 236l20 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M294 252l25 -1" fill="none" stroke="#b29879" stroke-width="2" /><path d="M331 268l10 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M283 284l15 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M320 300l20 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M272 316l25 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M309 332l10 -1" fill="none" stroke="#b29879" stroke-width="2" /><path d="M261 348l15 -1" fill="none" stroke="#366186" stroke-width="2" /><path d="M298 364l20 -1" fill="none" stroke="#366186" stroke-width="2" /><g transform="translate(-12 12) scale(1)"><rect x="0" y="0" width="39" height="55" rx="3" fill="#202c46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h39l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M39 0l14-12v55l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/></g>
+<g transform="translate(40 27) scale(1)"><rect x="0" y="0" width="39" height="40" rx="3" fill="#202c46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h39l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M39 0l14-12v40l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/></g>
+<g transform="translate(92 12) scale(1)"><rect x="0" y="0" width="39" height="55" rx="3" fill="#202c46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h39l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M39 0l14-12v55l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/></g>
+<g transform="translate(144 27) scale(1)"><rect x="0" y="0" width="39" height="40" rx="3" fill="#202c46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h39l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M39 0l14-12v40l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/></g>
+<g transform="translate(434 10) scale(1)"><rect x="0" y="0" width="54" height="52" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v52l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(506 20) scale(1)"><rect x="0" y="0" width="54" height="43" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v43l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(578 30) scale(1)"><rect x="0" y="0" width="54" height="34" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v34l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/></g>
+<g transform="translate(650 10) scale(1)"><rect x="0" y="0" width="54" height="52" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v52l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(722 20) scale(1)"><rect x="0" y="0" width="54" height="43" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v43l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(794 30) scale(1)"><rect x="0" y="0" width="54" height="34" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v34l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/></g>
+<g transform="translate(866 10) scale(1)"><rect x="0" y="0" width="54" height="52" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h54l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M54 0l14-12v52l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(-12 164) scale(1)"><rect x="0" y="0" width="62" height="78" rx="3" fill="#22304c" stroke="none" stroke-width="2"/><path d="M0 0l14-12h62l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M62 0l14-12v78l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="45" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="64" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="23" y="45" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="64" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="45" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="64" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(565 105) scale(1)"><rect x="0" y="0" width="100" height="32" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h100l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M100 0l14-12v32l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="59" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="77" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(717 91) scale(1)"><rect x="0" y="0" width="73" height="39" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h73l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M73 0l14-12v39l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="59" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="59" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<g transform="translate(830 99) scale(1)"><rect x="0" y="0" width="67" height="89" rx="3" fill="#202b46" stroke="none" stroke-width="2"/><path d="M0 0l14-12h67l-14 12Z" fill="#48526c" stroke="none" stroke-width="0" /><path d="M67 0l14-12v89l-14 12Z" fill="#18233c" stroke="none" stroke-width="0" /><rect x="5" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="5" y="45" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="5" y="64" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="7" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="45" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="23" y="64" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="7" width="8" height="6" rx="1" fill="#f0bc7d" stroke="none" stroke-width="2"/><rect x="41" y="26" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="45" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/><rect x="41" y="64" width="8" height="6" rx="1" fill="#344662" stroke="none" stroke-width="2"/></g>
+<path d="M-5 281H225M410 281H910M492 -4V371M115 367V102H910" fill="none" stroke="#172338" stroke-width="44" /><path d="M-5 281H225M410 281H910M492 -4V371M115 367V102H910" fill="none" stroke="#48516b" stroke-width="33" /><path d="M222 128q25-30 54 0" fill="none" stroke="#8795b0" stroke-width="7" /><path d="M276 128q25-30 54 0" fill="none" stroke="#8795b0" stroke-width="7" /><path d="M330 128q25-30 54 0" fill="none" stroke="#8795b0" stroke-width="7" /><path d="M194 88H419M193 120H420" fill="none" stroke="#e4bd80" stroke-width="3" /><g transform="translate(151 89) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(205 89) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(259 89) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(313 89) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(367 89) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(421 89) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(159 225) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(181 235) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(203 225) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(225 235) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(744 372) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(769 378) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(794 372) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(819 378) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(844 372) scale(1)"><path d="M0 0v-24" fill="none" stroke="#17273d" stroke-width="4" /><circle cx="0" cy="-22" r="13" fill="#102a38" stroke="none" stroke-width="2"/><circle cx="-4" cy="-28" r="11" fill="#25505a" stroke="none" stroke-width="2"/><circle cx="-7" cy="-30" r="6" fill="#37616a" stroke="none" stroke-width="2"/></g>
+<g transform="translate(524 261) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(618 261) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(712 261) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<g transform="translate(806 261) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+<path d="M556 224h211v-59H556Z" fill="#735348" stroke="#142139" stroke-width="3" /><rect x="565" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><rect x="594" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><rect x="623" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><rect x="652" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><rect x="681" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><rect x="710" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><rect x="739" y="182" width="18" height="38" rx="4" fill="#ecb46b" stroke="none" stroke-width="2"/><path d="M537 177l32-37h189l32 37Z" fill="#344b63" stroke="#8394a7" stroke-width="3" /><path d="M538 177H790" fill="none" stroke="#ffd690" stroke-width="5" /><circle cx="662" cy="155" r="18" fill="#ffe4ac" stroke="#172f43" stroke-width="3"/><path d="M662 143v12l8 3" fill="none" stroke="#172f43" stroke-width="3" /><rect x="585" y="186" width="154" height="37" rx="5" fill="#ffdc97" stroke="none" stroke-width="2"/><text x="662" y="214" text-anchor="middle" font-size="24" font-weight="650" fill="#111e34">STATION</text><path d="M115 281H492" fill="none" stroke="#cfdce7" stroke-width="3" stroke-dasharray="3 10"/><rect x="264" y="222" width="102" height="38" rx="12" fill="#16375b" stroke="none" stroke-width="2"/><text x="315" y="250" text-anchor="middle" font-size="25" font-weight="650" fill="#e3edfa">300 m</text><text x="802" y="324" text-anchor="middle" font-size="25" font-weight="650" fill="#e3edfa">700 m</text><g class="routeA"><path d="M115 281V130Q115 104 143 104H461Q492 104 492 137V241" fill="none" stroke="#ffb767" stroke-width="7" marker-end="url(#tipffb767)"/><path d="M115 281V130Q115 104 143 104H461Q492 104 492 137V241" fill="none" stroke="#fff" stroke-width="3.08" class="flow"/></g>
+<g class="routeB"><path d="M809 281H531" fill="none" stroke="#a2f3ce" stroke-width="7" marker-end="url(#tipa2f3ce)"/><path d="M809 281H531" fill="none" stroke="#fff" stroke-width="3.08" class="flow"/></g>
+<g transform="translate(115 281) scale(0.93)"><path d="M-40 8V-4Q-39-12-22-12L-10-26H13L29-10Q40-9 40 0V9Z" fill="#f9ad58" stroke="#172f43" stroke-width="2" /><path d="M-15-12L-6-21H10L21-12Z" fill="#d8f7ff" stroke="#172f43" stroke-width="2" /><path d="M2-21V-12" fill="none" stroke="#172f43" stroke-width="3" /><circle cx="-23" cy="9" r="9" fill="#172f43" stroke="#fff" stroke-width="2"/><circle cx="23" cy="9" r="9" fill="#172f43" stroke="#fff" stroke-width="2"/><rect x="-39" y="-5" width="8" height="5" rx="2" fill="#fff" stroke="none" stroke-width="2"/></g>
+<g transform="translate(809 281) scale(0.93)"><path d="M-40 8V-4Q-39-12-22-12L-10-26H13L29-10Q40-9 40 0V9Z" fill="#5dd7be" stroke="#172f43" stroke-width="2" /><path d="M-15-12L-6-21H10L21-12Z" fill="#d8f7ff" stroke="#172f43" stroke-width="2" /><path d="M2-21V-12" fill="none" stroke="#172f43" stroke-width="3" /><circle cx="-23" cy="9" r="9" fill="#172f43" stroke="#fff" stroke-width="2"/><circle cx="23" cy="9" r="9" fill="#172f43" stroke="#fff" stroke-width="2"/><rect x="-39" y="-5" width="8" height="5" rx="2" fill="#fff" stroke="none" stroke-width="2"/></g>
+<rect x="48.5" y="194" width="53" height="46" rx="23" fill="#a85212" stroke="none" stroke-width="2"/><text x="75" y="225" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">A</text><rect x="811.5" y="200" width="53" height="46" rx="23" fill="#006956" stroke="none" stroke-width="2"/><text x="838" y="231" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">B</text><circle cx="492" cy="281" r="16" fill="#fff" stroke="#172f43" stroke-width="4"/><circle cx="492" cy="281" r="8" fill="#167670" stroke="none" stroke-width="2"/><g class="pulse"><circle cx="492" cy="281" r="30" fill="none" stroke="#fff" stroke-width="4"/></g>
+<text x="492" y="339" text-anchor="middle" font-size="26" font-weight="650" fill="#fff">Pickup</text><g class="traffic"><path d="M685 281H531" fill="none" stroke="#fd7661" stroke-width="7" /><path d="M682 281H531" fill="none" stroke="#e24d3a" stroke-width="6" marker-end="url(#tipe24d3a)"/><path d="M682 281H531" fill="none" stroke="#fff" stroke-width="2.64" class="flow"/><g transform="translate(572 280) scale(1)"><rect x="-19" y="-10" width="38" height="20" rx="5" fill="#172b43" stroke="#c2d2de" stroke-width="2"/><rect x="-10" y="-8" width="16" height="16" rx="4" fill="#8191a6" stroke="none" stroke-width="2"/><g class="brakes"><circle cx="17" cy="6" r="4" fill="#ff6049" stroke="none" stroke-width="2"/><circle cx="17" cy="-6" r="4" fill="#ff6049" stroke="none" stroke-width="2"/></g>
+</g>
+<g transform="translate(622 280) scale(1)"><rect x="-19" y="-10" width="38" height="20" rx="5" fill="#172b43" stroke="#c2d2de" stroke-width="2"/><rect x="-10" y="-8" width="16" height="16" rx="4" fill="#8191a6" stroke="none" stroke-width="2"/><g class="brakes"><circle cx="17" cy="6" r="4" fill="#ff6049" stroke="none" stroke-width="2"/><circle cx="17" cy="-6" r="4" fill="#ff6049" stroke="none" stroke-width="2"/></g>
+</g>
+<g transform="translate(672 280) scale(1)"><rect x="-19" y="-10" width="38" height="20" rx="5" fill="#172b43" stroke="#c2d2de" stroke-width="2"/><rect x="-10" y="-8" width="16" height="16" rx="4" fill="#8191a6" stroke="none" stroke-width="2"/><g class="brakes"><circle cx="17" cy="6" r="4" fill="#ff6049" stroke="none" stroke-width="2"/><circle cx="17" cy="-6" r="4" fill="#ff6049" stroke="none" stroke-width="2"/></g>
+</g>
+<rect x="548" y="303" width="122" height="46" rx="23" fill="#a83128" stroke="none" stroke-width="2"/><text x="609" y="334" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">4 km/h</text></g>
+<g transform="translate(685 378) scale(1)"><path d="M-138 154L-68 4H250V188H-150Z" fill="#41516d" stroke="#8293ac" stroke-width="2" /><path d="M-116 171H233M-100 136H230M-79 97H232M-60 51H232M-50 4L-88 188M15 4V188M99 4L145 188" fill="none" stroke="#52617b" stroke-width="2" /><path d="M-60 14H231" fill="none" stroke="#dfb26c" stroke-width="3" /><path d="M-72 168H74" fill="none" stroke="#293752" stroke-width="11" /><g transform="translate(131 129) scale(2.1)"><g transform="translate(0 0) scale(1)"><path d="M0 0v-32q0-9 10-9" fill="none" stroke="#8998a5" stroke-width="3" /><circle cx="10" cy="-40" r="26" fill="url(#lamp)" stroke="none" stroke-width="2"/><circle cx="10" cy="-40" r="4" fill="#ffda8b" stroke="none" stroke-width="2"/></g>
+</g>
+<path d="M51 106V76h16v30" fill="none" stroke="#b8cadf" stroke-width="4" /><rect x="36" y="99" width="46" height="61" rx="9" fill="#e78e44" stroke="#182237" stroke-width="3"/><rect x="44" y="106" width="30" height="46" rx="6" fill="#f9b55b" stroke="none" stroke-width="2"/><path d="M54 112v34m11-34v34" fill="none" stroke="#b56733" stroke-width="3" /><circle cx="44" cy="163" r="5" fill="#172f43" stroke="none" stroke-width="2"/><circle cx="73" cy="163" r="5" fill="#172f43" stroke="none" stroke-width="2"/><path d="M-17 93L-19 127 -35 159M2 95L13 128 10 158" fill="none" stroke="#112035" stroke-width="17" /><path d="M-36 158l-12 7h16M10 159l-12 7h18" fill="none" stroke="#fcf4db" stroke-width="7" /><path d="M-27 99L-20 57Q-17 38 3 43Q19 49 19 74L23 102Q0 109-27 99" fill="#f6a24c" stroke="#181e34" stroke-width="2" /><path d="M8 45Q33 40 34 65L38 91 20 94Z" fill="#28988e" stroke="#17243c" stroke-width="3" /><path d="M12 48Q23 66 12 86" fill="none" stroke="#146763" stroke-width="5" /><path d="M-9 33L-9 49L3 52 8 29Z" fill="#cf7c57" stroke="none" stroke-width="0" /><path d="M-30 11Q-33-13-12-19Q10-26 19-8L17 15 2 38Q-20 48-28 31L-33 24Z" fill="#ffc69b" stroke="#182237" stroke-width="2" /><path d="M-32 11Q-38-17-14-24Q16-33 24-8C32 14 17 37 4 39L-1 17Q-18 9-19-3Q-23 7-32 11" fill="#151c31" stroke="#12182e" stroke-width="2" /><path d="M16-5Q35-29 45 0Q43 27 60 30Q25 40 27 13Q29-1 17 5Z" fill="#151c31" stroke="#151c31" stroke-width="2" /><path d="M22-9l5 11" fill="none" stroke="#ffb351" stroke-width="5" /><circle cx="-3" cy="20" r="5" fill="#ffc69b" stroke="none" stroke-width="2"/><circle cx="-4" cy="26" r="2.5" fill="#ffde70" stroke="none" stroke-width="2"/><circle cx="-23" cy="17" r="2.4" fill="#172f43" stroke="none" stroke-width="2"/><path d="M-27 28q4 3 8-1" fill="none" stroke="#9f4934" stroke-width="1.8" /><path d="M-15 46Q0 56 10 41M7 49Q12 65 35 67" fill="none" stroke="#55d8c3" stroke-width="8" /><path d="M-17 58L-35 79 -55 63" fill="none" stroke="#db702d" stroke-width="12" /><g transform="rotate(-15 -59 55)"><rect x="-71" y="34" width="24" height="41" rx="4" fill="#0c192a" stroke="#c3d5df" stroke-width="2"/><rect x="-67" y="39" width="16" height="29" rx="2" fill="#a4e7f1" stroke="none" stroke-width="2"/></g>
+<circle cx="-55" cy="67" r="6" fill="#ffbc88" stroke="none" stroke-width="2"/><path d="M6 61L-11 84 -33 70" fill="none" stroke="#ffc070" stroke-width="14" /><g class="tap"><path d="M-33 70L-48 57" fill="none" stroke="#ffc79a" stroke-width="8" /><g class="tapMark"><circle cx="-49" cy="57" r="13" fill="none" stroke="#fff" stroke-width="2"/></g>
+</g>
+<g class="first"><rect x="-116.5" y="-14" width="47" height="46" rx="23" fill="#007568" stroke="none" stroke-width="2"/><text x="-93" y="17" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">B</text></g>
+<g class="last"><rect x="-116.5" y="-14" width="47" height="46" rx="23" fill="#a45216" stroke="none" stroke-width="2"/><text x="-93" y="17" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">A</text></g>
+</g>
+<g transform="translate(-248 38) scale(0.91)"><rect x="303" y="378" width="565" height="154" rx="24" fill="#101d31" stroke="#55627c" stroke-width="2"/><text x="334" y="423" text-anchor="start" font-size="31" font-weight="650" fill="#ffb767">A</text><text x="334" y="492" text-anchor="start" font-size="31" font-weight="650" fill="#a2f3ce">B</text><text x="407" y="423" text-anchor="start" font-size="30" font-weight="650" fill="#fff">8 min</text><text x="407" y="492" text-anchor="start" font-size="30" font-weight="650" fill="#fff">3 min</text><g class="first"><rect x="674" y="459" width="158" height="46" rx="23" fill="#007568" stroke="none" stroke-width="2"/><text x="753" y="490" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">Fastest</text></g>
+<g class="last"><path d="M502 481h54" fill="none" stroke="#ffb767" stroke-width="5" marker-end="url(#tipffb767)"/><path d="M502 481h54" fill="none" stroke="#fff" stroke-width="2.2" class="flow"/><text x="581" y="492" text-anchor="start" font-size="30" font-weight="650" fill="#ffaf9b">10 min 12 s</text><rect x="674" y="390" width="158" height="46" rx="23" fill="#007568" stroke="none" stroke-width="2"/><text x="753" y="421" text-anchor="middle" font-size="24" font-weight="650" fill="#fff">Fastest</text></g>
+</g>
+
+</svg>
+</div>
+<p id="narrative"></p>
+<input type="range" id="seek" min="0" max="18" value="0" step=".05" aria-label="Playback time in seconds">
+<div class="transport"><button id="again">Replay</button><button id="back">Back</button><button id="toggle">Play</button><button id="forward">Next</button><select id="storyRate" aria-label="Story playback speed"><option>1x</option><option>0.5x</option><option>2x</option></select></div>
+</dialog>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const points = {
+  F: [45, 340],
+  D: [85, 293],
+  A: [116, 226],
+  W: [96, 74],
+  E: [357, 74],
+  S: [360, 226],
+  J: [565, 226],
+  B: [698, 226],
+  M: [540, 346],
+  X: [565, 82],
+  P: [697, 135],
+  Q: [590, 135],
+};
+const streets = {
+  bank: "M116 226L92 175Q76 147 96 74",
+  bridge: "M96 74H357",
+  quay: "M357 74L331 119V194L360 226",
+  approach: "M698 226H565",
+  station: "M565 226H360",
+  spur: "M565 226V82",
+  market: "M698 226Q694 342 540 346",
+  lane: "M540 346H440Q360 345 360 226",
+  service: "M697 135H590",
+  ramp: "M590 135L565 226",
+  feeder: "M85 293L116 226",
+  outer: "M45 340L85 293",
+  return: "M360 226Q398 287 483 269L565 226",
+};
+const path = (d, color, width, extra = "") =>
+  '<path d="' +
+  d +
+  '" stroke="' +
+  color +
+  '" stroke-width="' +
+  width +
+  '" ' +
+  extra +
+  "/>";
+const circle = (x, y, r, color, stroke = "none", w = 2) =>
+  '<circle cx="' +
+  x +
+  '" cy="' +
+  y +
+  '" r="' +
+  r +
+  '" fill="' +
+  color +
+  '" stroke="' +
+  stroke +
+  '" stroke-width="' +
+  w +
+  '"/>';
+const label = (x, y, name, cls = "") =>
+  '<text x="' + x + '" y="' + y + '" class="' + cls + '">' + name + "</text>";
+const carIcon = (c) =>
+  '<svg viewBox="0 0 46 25" aria-hidden="true"><path fill="' +
+  c +
+  '" d="M2 19V11L9 8 14 2H31L38 9 44 12V19Z"/><path d="M12 9L16 4H29L34 9Z" fill="var(--surface)"/>' +
+  circle(12, 19, 5, "var(--surface)", c) +
+  circle(34, 19, 5, "var(--surface)", c) +
+  "</svg>";
+$("roads").innerHTML = Object.entries(streets)
+  .map(
+    ([id, d]) =>
+      path(d, "var(--outline)", id === "bridge" ? 23 : 14) +
+      path(d, "var(--road)", id === "bridge" ? 17 : 8),
+  )
+  .join("");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let busy = false,
+  current = null,
+  when = 0,
+  traceIndex = -1,
+  traceTimer = null,
+  panel = "traffic",
+  dirty = false,
+  expiryChecked = false;
+const baselineSpeeds = { station: 20, market: 3, spur: 20 };
+const pretty = (s) =>
+  s === null
+    ? "No route"
+    : Math.floor(s / 60) +
+      " min" +
+      (s % 60 ? " " + Number((s % 60).toFixed(1)) + " s" : "");
+function draw(step = -1, animate = false) {
+  const paths = [],
+    marks = [],
+    cars = [];
+  const rows = current?.results || [];
+  const track = current?.stats.trace || [];
+  const closed = current?.traffic.closed.includes("bridge");
+  for (const item of rows) {
+    const color = item.driverId === "A" ? "var(--a)" : "var(--b)";
+    for (const id of item.segments || []) {
+      const d = streets[id];
+      paths.push(path(d, color, 6));
+      if (animate)
+        paths.push(
+          path(
+            d,
+            "white",
+            4,
+            'class="trace" pathLength="100" style="color:' + color + '"',
+          ),
+        );
+    }
+  }
+  if (closed) {
+    paths.push(
+      path(streets.bridge, "var(--hot)", 6, 'stroke-dasharray="11 9"'),
+    );
+    marks.push(
+      circle(224, 74, 18, "var(--hot)") +
+        path("M216 66l16 16m0-16l-16 16", "var(--outline)", 5),
+    );
+  }
+  for (const [id, [x, y]] of Object.entries(points)) {
+    const selected = step >= 0 && id === track[step];
+    const visited = step >= 0 && track.slice(0, step + 1).includes(id);
+    if (selected) marks.push(circle(x, y, 33, "none", "var(--cyan)", 5));
+    const isCar = Object.values(
+      current?.positions || { A: "A", B: "B" },
+    ).includes(id);
+    if (isCar) continue;
+    if (id === "S") {
+      marks.push(
+        circle(x, y, 15, "var(--outline)", "var(--mapink)", 4) +
+          circle(x, y, 7, "var(--mint)"),
+      );
+    } else {
+      marks.push(
+        circle(
+          x,
+          y,
+          visited ? 10 : 6,
+          visited ? "var(--cyan)" : "var(--outline)",
+          "var(--label)",
+          2,
+        ),
+      );
+      marks.push(
+        label(
+          x + (id === "Q" ? 26 : id === "X" ? -23 : 0),
+          y + (id === "P" || id === "Q" || id === "B" ? 32 : -17),
+          id,
+        ),
+      );
+    }
+  }
+  for (const [name, pos] of Object.entries(
+    current?.positions || { A: "A", B: "B" },
+  )) {
+    const [x, y] = points[pos],
+      color = name === "A" ? "var(--a)" : "var(--b)";
+    const included = !current || rows.some((row) => row.driverId === name);
+    cars.push(
+      '<g opacity="' +
+        (included ? 1 : 0.46) +
+        '">' +
+        circle(x, y, 22, color, "var(--outline)", 4) +
+        label(x, y + 7, name, "tag") +
+        "</g>",
+    );
+  }
+  $("routes").innerHTML = paths.join("");
+  $("marks").innerHTML = marks.join("");
+  $("cars").innerHTML = cars.join("");
+}
+function detail(head, text) {
+  $("explain").hidden = false;
+  const strong = document.createElement("strong");
+  strong.textContent = head;
+  $("explain").replaceChildren(strong, document.createTextNode(text));
+}
+function describe(action, before) {
+  const { results, stats, traffic, decision, ordinary } = current;
+  const b = results.find((r) => r.driverId === "B"),
+    a = results.find((r) => r.driverId === "A");
+  const first = results[0];
+  const prior = before?.results?.[0];
+  const comparison =
+    prior && prior.driverId !== first?.driverId && first
+      ? " The lead changed from " +
+        prior.driverId +
+        " to " +
+        first.driverId +
+        "."
+      : "";
+  if (decision && decision !== "accepted")
+    return detail(
+      "Update " + decision,
+      "The service kept the existing observation. Try a fresh update.",
+    );
+  if (results.every((r) => r.etaSeconds === null))
+    return detail(
+      "No usable route",
+      "The current shortlist has no safe route. Reopen the bridge or include both drivers and run the search again.",
+    );
+  if (action === "search")
+    return detail(
+      "Search complete",
+      stats.visited +
+        " junction visits and " +
+        stats.examined +
+        " roads checked. " +
+        (results.length === 1
+          ? "The distance cutoff excluded the other driver before routing. "
+          : "") +
+        (ordinary
+          ? "The location service provided fresh positions."
+          : "The selected junctions supplied a simulated shortlist to the live router."),
+    );
+  if (a?.reason === "unreachable")
+    return detail(
+      "The crossing is closed",
+      "A has no legal crossing. An old route across the bridge cannot be reused. Reopen the bridge to restore access.",
+    );
+  if (results.some((r) => r.reason === "traffic_stale"))
+    return detail(
+      "Traffic expired",
+      "The road report reached 30 seconds. The router now uses the usual speed. A fresh report can confirm it." +
+        comparison,
+    );
+  if (action === "sample")
+    return detail(
+      "Three reports matched",
+      "The median of 8, 10 and 40 km/h sets Station Road to 10 km/h. The final 600 meters take 216 seconds.",
+    );
+  if (results.every((r) => r.routeSource === "cache"))
+    return detail(
+      "Saved routes reused",
+      "The traffic version and active speeds still match. Redis supplied the paths and the search visited zero junctions.",
+    );
+  if (action === "reset")
+    return detail(
+      "Roads restored",
+      "The bridge is open. Station Road is back at 20 km/h and Market Road at 3 km/h. Fresh reports last 30 seconds.",
+    );
+  if (action === "bridge")
+    return detail(
+      "Bridge reopened",
+      "The district version changed. A can use the crossing again." +
+        comparison,
+    );
+  if (action === "speed" && $("road").value === "spur")
+    return detail(
+      "Side street updated",
+      "X lies off both pickup routes. The district version still changed, so even these saved routes need a new calculation.",
+    );
+  if (b?.segments?.includes("market"))
+    return detail(
+      "B takes Market Road",
+      "The alternative now reaches the pickup sooner. A cache that checked only the saved roads could miss it." +
+        comparison,
+    );
+  if (b && action === "speed")
+    return detail(
+      "New road costs",
+      "B now needs " +
+        pretty(b.etaSeconds) +
+        " via " +
+        (b.segments.includes("station")
+          ? "Station Road"
+          : "the selected route") +
+        "." +
+        comparison,
+    );
+  detail(
+    "Routes calculated",
+    stats.visited +
+      " visits using traffic version " +
+      traffic.version +
+      ". Run a second request to check reuse." +
+      comparison,
+  );
+}
+function result() {
+  const { stats, results, traffic, positions, ordinary } = current;
+  $("result").innerHTML = ["A", "B"]
+    .map((id) => {
+      const row = results.find((r) => r.driverId === id),
+        color = id === "A" ? "var(--amber)" : "var(--mint)";
+      const win =
+        results[0] === row &&
+        row.etaSeconds !== null &&
+        results.length > 1 &&
+        results[1].etaSeconds !== null &&
+        results[1].etaSeconds !== row.etaSeconds;
+      const status = !row
+        ? "Outside shortlist"
+        : row.etaSeconds === null
+          ? row.reason.replaceAll("_", " ")
+          : [
+              row.routeSource,
+              row.trafficSource,
+              row.reason?.replaceAll("_", " "),
+            ]
+              .filter(Boolean)
+              .join(" · ");
+      return (
+        '<div class="carline"><div class="row"><strong>' +
+        carIcon(color) +
+        "Driver " +
+        id +
+        '</strong><span class="num" style="color:' +
+        (row?.etaSeconds === null ? "var(--danger)" : color) +
+        '">' +
+        (row ? pretty(row.etaSeconds) : "Excluded") +
+        "</span></div><small>" +
+        (win ? "Fastest · " : "") +
+        status +
+        "</small></div>"
+      );
+    })
+    .join("");
+  $("version").textContent = "v" + traffic.version;
+  $("visits").textContent = stats.visited;
+  $("examined").textContent = stats.examined;
+  $("cost").textContent =
+    stats.cpuMs == null ? "N/A" : stats.cpuMs.toFixed(3) + " ms";
+  $("bridge").textContent = traffic.closed.includes("bridge")
+    ? "Open bridge"
+    : "Close bridge";
+  $("originInfo").textContent =
+    (ordinary ? "Nearby lookup" : "Selected positions") +
+    " · " +
+    current.algorithm +
+    " · " +
+    (current.cache ? "Cache enabled" : "Cache bypassed");
+  $("time").textContent = "Last request " + new Date().toLocaleTimeString();
+  $("map").setAttribute(
+    "aria-label",
+    "Pickup at S. Driver A at " +
+      positions.A +
+      ", driver B at " +
+      positions.B +
+      ". Bridge " +
+      (traffic.closed.includes("bridge") ? "closed" : "open") +
+      ".",
+  );
+}
+function syncSpeed() {
+  const id = $("road").value;
+  $("speed").value = current?.traffic.speed[id] ?? baselineSpeeds[id];
+  $("speedLabel").textContent = $("speed").value + " km/h";
+  dirty = false;
+  tick();
+}
+function tick() {
+  if (!current) return;
+  const remaining = Object.entries(current.traffic.expires).map(([id, t]) => [
+    id,
+    Math.ceil((t + when - performance.now()) / 1000),
+  ]);
+  const n = remaining.find(([id]) => id === $("road").value)?.[1];
+  $("timer").textContent =
+    n > 0
+      ? "Report expires in " + n + " s"
+      : n === undefined
+        ? "Using baseline speed"
+        : "Report expired · Refresh routes";
+  if (
+    remaining.some(([, t]) => t <= 0) &&
+    !expiryChecked &&
+    !busy &&
+    panel === "traffic" &&
+    !$("story").open &&
+    !document.hidden
+  ) {
+    expiryChecked = true;
+    run("read", true);
+  }
+}
+async function post(url, body, timeout = 18000) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeout),
+  });
+  if (!response.ok)
+    throw Error(
+      response.status === 409
+        ? "A benchmark is already running."
+        : "Request failed. Check the server and Redis connection, then retry.",
+    );
+  return response.json();
+}
+function stopTrace() {
+  clearTimeout(traceTimer);
+  traceTimer = null;
+  $("play").textContent = "Play";
+}
+function stepTrace(index) {
+  const trace = current?.stats.trace || [];
+  if (!trace.length) return;
+  traceIndex = Math.min(trace.length - 1, Math.max(0, index));
+  draw(traceIndex);
+  const id = trace[traceIndex];
+  $("log").textContent =
+    traceIndex +
+    1 +
+    " / " +
+    trace.length +
+    " · " +
+    trace.slice(0, traceIndex + 1).join(" → ");
+  detail(
+    "Junction " + id,
+    (current.algorithm === "reverse"
+      ? "The search follows incoming roads toward driver locations. "
+      : "The search follows legal exits toward S. ") +
+      (id === "X"
+        ? "This side street ends here."
+        : id === "S" && current.algorithm !== "reverse"
+          ? "The pickup time is settled for this driver."
+          : "A highlighted junction is a search visit. It need not belong to the final route."),
+  );
+  if (traceIndex === trace.length - 1) stopTrace();
+}
+function traceReady() {
+  const enabled =
+    !!current &&
+    !current.cache &&
+    current.stats.trace.length > 0 &&
+    !dirtySearch;
+  for (const id of ["prev", "play", "next", "rate"])
+    $(id).disabled = !enabled || busy;
+}
+let dirtySearch = true;
+async function run(action = "read", auto = false) {
+  if (busy) return;
+  stopTrace();
+  busy = true;
+  traceIndex = -1;
+  for (const tab of document.querySelectorAll("nav button"))
+    tab.disabled = true;
+  const search = action === "search";
+  $("warning").textContent = "";
+  for (const el of document.querySelectorAll(
+    "aside button,aside select,aside input",
+  ))
+    el.disabled = true;
+  $("status").textContent = "Routing…";
+  const old = current;
+  try {
+    const body = {
+      action: search || action === "init" ? "read" : action,
+      road: $("road").value,
+      speed: Number($("speed").value),
+      closed: !current?.traffic.closed.includes("bridge"),
+    };
+    if (search)
+      Object.assign(body, {
+        cache: false,
+        a: $("posA").value,
+        b: $("posB").value,
+        limit: Number($("limit").value),
+        algorithm: $("method").value,
+      });
+    const response = await post("/explorer/run", body);
+    if (response.version == null)
+      throw Error("Routing unavailable. Check the traffic store and retry.");
+    if (response.traffic.version !== response.version)
+      throw Error("Traffic changed during the search. Run another request.");
+    current = response;
+    when = performance.now();
+    expiryChecked = false;
+    dirtySearch = !search;
+    $("status").textContent = "Connected";
+    $("status").classList.remove("off");
+    $("log").textContent = search
+      ? "Search ready · " + current.stats.trace.length + " visits"
+      : "";
+    result();
+    draw(-1, action !== "init");
+    if (!auto || !dirty) syncSpeed();
+    if (action !== "init") describe(action, old);
+  } catch (e) {
+    $("status").textContent = "Offline";
+    $("status").classList.add("off");
+    $("warning").textContent = e.message;
+    detail(
+      "Request unavailable",
+      e.message +
+        (current ? " The map still shows the last successful request." : ""),
+    );
+  } finally {
+    busy = false;
+    for (const tab of document.querySelectorAll("nav button"))
+      tab.disabled = false;
+    for (const el of document.querySelectorAll(
+      "aside button,aside select,aside input",
+    ))
+      el.disabled = false;
+    $("measure").disabled = measuring;
+    traceReady();
+  }
+}
+document.querySelectorAll("nav button").forEach(
+  (btn) =>
+    (btn.onclick = () => {
+      stopTrace();
+      panel = btn.dataset.panel;
+      document.querySelectorAll("nav button").forEach((el) => {
+        el.setAttribute("aria-pressed", String(el === btn));
+        $(el.dataset.panel).hidden = el !== btn;
+      });
+      if (panel === "traffic" && current && !current.cache) run();
+      else if (panel === "search")
+        detail(
+          "Search the district",
+          "Choose positions and run the search. Changing the shortlist can exclude a driver before any roads are checked.",
+        );
+      else if (panel === "bench")
+        detail(
+          "Separate workload",
+          "The benchmark uses 60 simulated cars. The map keeps your last two-driver request.",
+        );
+      else if (current)
+        detail(
+          "Road conditions",
+          "Apply a new speed or request the current routes again.",
+        );
+    }),
+);
+$("theme").onclick = () => {
+  const light = document.documentElement.classList.toggle("light");
+  const label = light ? "Switch to night" : "Switch to daylight";
+  $("theme").setAttribute("aria-label", label);
+  $("theme").title = label;
+  $("theme").innerHTML = light
+    ? '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M20 16A10 10 0 0 1 8 4a9 9 0 1 0 12 12Z"/></svg>'
+    : sun;
+};
+const sun = $("theme").innerHTML;
+$("road").onchange = syncSpeed;
+$("speed").oninput = () => {
+  dirty = true;
+  $("speedLabel").textContent = $("speed").value + " km/h";
+};
+$("apply").onclick = () => run("speed");
+$("slow").onclick = () => {
+  $("road").value = "station";
+  $("speed").value = 4;
+  $("speed").oninput();
+  run("speed");
+};
+$("bridge").onclick = () => run("bridge");
+$("refresh").onclick = () => run();
+$("sample").onclick = () => {
+  $("road").value = "station";
+  run("sample");
+};
+$("reset").onclick = () => {
+  $("road").value = "station";
+  $("posA").value = "A";
+  $("posB").value = "B";
+  $("limit").value = 2;
+  run("reset");
+};
+$("runSearch").onclick = () => run("search");
+for (const id of ["posA", "posB", "method", "limit"])
+  $(id).onchange = () => {
+    stopTrace();
+    dirtySearch = true;
+    traceReady();
+    $("log").textContent = "Run the new search to update the map.";
+  };
+$("prev").onclick = () => {
+  stopTrace();
+  stepTrace(traceIndex - 1);
+};
+$("next").onclick = () => {
+  stopTrace();
+  stepTrace(traceIndex + 1);
+};
+$("play").onclick = () => {
+  if (traceTimer) return stopTrace();
+  if (traceIndex === current.stats.trace.length - 1) traceIndex = -1;
+  $("play").textContent = "Pause";
+  function loop() {
+    stepTrace(traceIndex + 1);
+    if (traceIndex < current.stats.trace.length - 1)
+      traceTimer = setTimeout(loop, 1000 / parseFloat($("rate").value));
+  }
+  loop();
+};
+let measuring = false;
+$("measure").onclick = async () => {
+  if (measuring) return;
+  $("measure").disabled = true;
+  measuring = true;
+  $("report").replaceChildren();
+  $("benchNotice").textContent =
+    "Checking routes and timing each batch. Keep this page open.";
+  try {
+    const { tracks, shortlist } = await post("/explorer/benchmark", {}, 185000);
+    const table = (head, rows) =>
+      "<table><thead><tr>" +
+      head.map((t) => "<th>" + t + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (row) =>
+            "<tr>" + row.map((v) => "<td>" + v + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</tbody></table>";
+    $("report").innerHTML =
+      table(
+        ["Track", "p50 ms", "p99 ms", "Hits"],
+        tracks.map((r) => [
+          r.track,
+          r.p50.toFixed(2),
+          r.p99.toFixed(2),
+          r.hits,
+        ]),
+      ) +
+      "<p>Hits count fully cached batches. Each track checks its rankings before reporting.</p>" +
+      table(
+        ["Limit", "Winner", "Extra seconds"],
+        shortlist.map((row) => [row[0], row[1], row[3]]),
+      );
+    $("benchNotice").textContent =
+      tracks.reduce((n, t) => n + t.runs, 0) +
+      " batches checked · " +
+      tracks.reduce((n, t) => n + t.errors, 0) +
+      " errors";
+    const warm = tracks.find((t) => t.track === "warm"),
+      direct = tracks.find((t) => t.track === "reverse");
+    if (warm && direct && panel === "bench")
+      detail(
+        "Does reuse help here?",
+        "Median for direct reverse routing: " +
+          direct.p50.toFixed(2) +
+          " ms. Warm cache: " +
+          warm.p50.toFixed(2) +
+          " ms. A hit still needs a traffic read and a path lookup.",
+      );
+  } catch (e) {
+    $("benchNotice").textContent =
+      "Benchmark failed. Check npm run benchmark in the terminal, then retry.";
+  } finally {
+    measuring = false;
+    $("measure").disabled = busy;
+  }
+};
+const beats = [0, 4.2, 6, 9.4, 12, 16.6],
+  cues = [0, 1.6, 4.5, 8.9, 10.3, 15.4];
+const narration = [
+  "Mina checks the two cars. The river separates her from the closer one.",
+  "A must reach the bridge. B can follow the road beside the station.",
+  "B leads at three minutes. A needs eight minutes to cross the river.",
+  "A queue slows Station Road to 4 km/h. The last stretch alone now takes nine minutes.",
+  "B now needs 10 min 12 s. A leads with the same eight-minute route.",
+  "Mina sees a new estimate. The service has not reserved either car.",
+];
+let animations = [],
+  time = 0,
+  frame = 0,
+  lastTime = 0;
+function pause() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  $("toggle").textContent = "Play";
+}
+function show(timeSec) {
+  time = Math.max(0, Math.min(timeSec, 18));
+  for (const an of animations) an.currentTime = Math.min(time, 16.8) * 1000;
+  $("seek").value = time;
+  const i = cues.findLastIndex((x) => time >= x);
+  $("narrative").textContent = narration[i];
+  $("back").disabled = i === 0;
+  $("forward").disabled = i === beats.length - 1;
+}
+function play() {
+  pause();
+  if (time >= 18) show(0);
+  lastTime = performance.now();
+  $("toggle").textContent = "Pause";
+  const step = (now) => {
+    show(
+      time +
+        (Math.max(0, now - lastTime) / 1000) * parseFloat($("storyRate").value),
+    );
+    lastTime = now;
+    if (time >= 18) pause();
+    else frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+}
+$("openStory").onclick = () => {
+  stopTrace();
+  $("story").showModal();
+  animations = $("film").getAnimations({ subtree: true });
+  animations.forEach((a) => a.pause());
+  show(0);
+  if (!reduced.matches) play();
+};
+$("toggle").onclick = () => (frame ? pause() : play());
+$("seek").oninput = () => {
+  pause();
+  show(+$("seek").value);
+};
+$("again").onclick = () => {
+  show(0);
+  play();
+};
+for (const id of ["back", "forward"])
+  $(id).onclick = () => {
+    pause();
+    const i = cues.findLastIndex((v) => time >= v);
+    show(beats[i + (id === "back" ? -1 : 1)]);
+  };
+$("closeStory").onclick = () => $("story").close();
+$("story").onclose = pause;
+document.addEventListener("keydown", (event) => {
+  if (
+    event.altKey ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.target.matches("input,select,textarea")
+  )
+    return;
+  const story = $("story").open;
+  if (!story && panel !== "search") return;
+  const keys = story
+    ? { ArrowLeft: "back", ArrowRight: "forward", k: "toggle", r: "again" }
+    : { ArrowLeft: "prev", ArrowRight: "next", k: "play" };
+  const button = keys[event.key];
+  if (button && !$(button).disabled) {
+    event.preventDefault();
+    $(button).click();
+  }
+});
+document.onvisibilitychange = () => {
+  if (document.hidden) {
+    pause();
+    stopTrace();
+  }
+};
+reduced.onchange = () => {
+  if (reduced.matches) {
+    pause();
+    stopTrace();
+  }
+};
+draw();
+traceReady();
+run("init");
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
