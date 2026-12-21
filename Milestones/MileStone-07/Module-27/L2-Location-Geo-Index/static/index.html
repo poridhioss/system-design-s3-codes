@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Location explorer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10171a;
+        --ink: #f2f3eb;
+        --dim: #b0c2c2;
+        --line: #37494c;
+        --sea: #72e4be;
+        --blue: #7ad8fd;
+        --warn: #ffc081;
+        --red: #ff9494;
+        --panel: #192629;
+        --park: #1a3934;
+        --road: #425558;
+      }
+      :root.light {
+        color-scheme: light;
+        --bg: #faf9f4;
+        --ink: #142d30;
+        --dim: #425c60;
+        --line: #b8c9c6;
+        --sea: #00654d;
+        --blue: #005c82;
+        --warn: #954700;
+        --red: #a62229;
+        --panel: #edf3f2;
+        --park: #d3e8dc;
+        --road: #c5d4d7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        width: min(1120px, 92%);
+        padding-bottom: 48px;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      nav,
+      .row,
+      .line {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+      }
+      header strong {
+        font-size: 20px;
+        letter-spacing: -0.03em;
+      }
+      nav {
+        border-bottom: 1px solid var(--line);
+        gap: 0 22px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--sea);
+        cursor: pointer;
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button,
+      select {
+        border: 1px solid var(--road);
+        border-radius: 7px;
+        background: var(--panel);
+        padding: 8px 13px;
+        font-weight: 550;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--sea);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid var(--warn);
+        outline-offset: 3px;
+      }
+      nav button {
+        background: none;
+        padding: 8px 0;
+        border: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        color: var(--dim);
+      }
+      nav [aria-pressed="true"] {
+        color: var(--sea);
+        border-color: currentColor;
+      }
+      .primary {
+        background: var(--sea);
+        color: var(--bg);
+        border-color: transparent;
+      }
+      h1 {
+        font: 600 clamp(26px, 3.3vw, 41px) / 1.15 system-ui;
+        letter-spacing: -0.04em;
+        margin: 28px 0 10px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 10px;
+        font-weight: 600;
+      }
+      p {
+        margin: 6px 0 14px;
+        max-width: 66ch;
+      }
+      p,
+      small,
+      dt,
+      #connection {
+        color: var(--dim);
+      }
+      small,
+      #connection {
+        font-size: 14px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+        gap: clamp(20px, 3vw, 42px);
+        margin-top: 24px;
+      }
+      aside {
+        min-width: 0;
+      }
+      svg {
+        display: block;
+      }
+      #scene {
+        width: 100%;
+        height: auto;
+        background: var(--panel);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      svg text {
+        font: 600 19px system-ui;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: var(--panel);
+        stroke-width: 5px;
+        stroke-linejoin: round;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 0;
+        display: block;
+      }
+      output,
+      b,
+      .sea {
+        color: var(--sea);
+      }
+      #drawer,
+      details {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      #drawer p {
+        color: var(--ink);
+        margin: 8px 0;
+      }
+      #error {
+        color: var(--red);
+      }
+      summary {
+        cursor: pointer;
+        padding: 9px 0;
+        color: var(--blue);
+      }
+      dl {
+        margin: 16px 0;
+      }
+      dl div,
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+      code,
+      dd,
+      output {
+        font:
+          500 15px ui-monospace,
+          monospace;
+      }
+      #playback {
+        margin-top: 12px;
+      }
+      #playback button {
+        flex: 1;
+      }
+      #details {
+        overflow-wrap: anywhere;
+      }
+      #table {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 6px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .trace {
+        stroke-dasharray: 10 9;
+        animation: travel 0.85s linear 1 both;
+        filter: drop-shadow(0 0 3px currentColor);
+      }
+      @keyframes travel {
+        from {
+          stroke-dashoffset: 76;
+        }
+        to {
+          stroke-dashoffset: 0;
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .trace {
+          animation: none;
+          stroke-dasharray: none;
+          filter: none;
+          opacity: 0;
+        }
+      }
+      @media (max-width: 800px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        body {
+          max-width: 640px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        nav {
+          gap: 0 14px;
+        }
+        nav button {
+          font-size: 15px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+        #connection {
+          order: 3;
+          width: 100%;
+        }
+        button,
+        select {
+          padding: 7px 10px;
+        }
+        #playback {
+          gap: 6px;
+        }
+        svg text {
+          font-size: 21px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true">
+          <path
+            d="M16 33Q3 20 3 14A13 13 0 1 1 29 14Q29 20 16 33Z"
+            fill="none"
+            stroke="var(--sea)"
+            stroke-width="3"
+          />
+          <circle cx="16" cy="14" r="5" fill="var(--sea)" /></svg
+        ><strong>Location explorer</strong>
+      </div>
+      <div class="row">
+        <span id="connection">Checking service…</span
+        ><button id="theme">Daylight</button>
+      </div>
+    </header>
+    <nav aria-label="Experiments">
+      <button>Station</button><button>Geohash</button><button>Stadium</button
+      ><button>Databases</button>
+    </nav>
+    <main>
+      <h1 id="title"></h1>
+      <p id="question"></p>
+      <div class="layout">
+        <div>
+          <svg
+            id="scene"
+            viewBox="0 0 620 376"
+            role="img"
+            aria-label="Location experiment"
+          ></svg>
+          <div id="playback" class="row">
+            <button id="back">Back</button><button id="play">Play</button
+            ><button id="next">Next</button
+            ><select id="speed" aria-label="Replay speed">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value=".5">0.5x</option></select
+            ><button id="reset">Reset</button>
+          </div>
+          <section id="drawer" hidden aria-live="polite">
+            <b id="event"></b>
+            <p id="why"></p>
+          </section>
+        </div>
+        <aside>
+          <div id="controls"></div>
+          <p role="alert" id="error"></p>
+          <div id="details"></div>
+        </aside>
+      </div>
+      <div id="table"></div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const sea = "var(--sea)",
+        blue = "var(--blue)",
+        warn = "var(--warn)",
+        red = "var(--red)",
+        line = "var(--line)",
+        ink = "var(--ink)",
+        bg = "var(--panel)";
+      const path = (d, c = line, w = 2, extra = "") =>
+        `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+      const label = (x, y, t, c = ink, a = "middle") =>
+        `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c}">${t}</text>`;
+      const box = (x, y, w, h, c, r = 0) =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+      const trace = (d, c) => path(d, c, 4, `class="trace" style="color:${c}"`);
+      const group = (x, y, content) =>
+        `<g transform="translate(${x} ${y})">${content}</g>`;
+      const car = (x, y, c) =>
+        group(
+          x,
+          y,
+          `<g fill="${bg}" stroke="${c}" stroke-width="3" stroke-linejoin="round"><path d="M-27 9V-4L-20 -10L-13 -21H13L20 -10L27 -4V9ZM-20 -10H20M-21 0H-12M12 0H21M-21 10V16H-15V10M15 10V16H21V10"/></g>`,
+        );
+      const db = (x, y, c) =>
+        group(
+          x,
+          y,
+          `<g stroke="${c}" stroke-width="3" fill="${bg}"><path d="M-30 -23V23A30 10 0 0 0 30 23V-23"/><ellipse cy="-23" rx="30" ry="10"/><path d="M-30 -8a30 10 0 0 0 60 0M-30 7a30 10 0 0 0 60 0"/></g>`,
+        );
+      function draw(svg, desc) {
+        $("scene").innerHTML = svg;
+        $("scene").setAttribute("aria-label", desc);
+      }
+      function explain(name, text) {
+        $("drawer").hidden = false;
+        $("event").textContent = name;
+        $("why").textContent = text;
+      }
+      const metrics = (rows) =>
+        "<dl>" +
+        rows
+          .map(([key, val]) => `<div><dt>${key}</dt><dd>${val}</dd></div>`)
+          .join("") +
+        "</dl>";
+      const range = (id, name, min, max, v, step = 1) =>
+        `<label><span class="line">${name}<output id="${id}Value"></output></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
+      const pages = [
+        [
+          "Where is Driver B?",
+          "Follow a report across the station. Can a car stay on the map after it stops answering?",
+        ],
+        [
+          "Narrow the search",
+          "Choose a point on an eight by eight grid. Which rectangle will the next pair of bits keep?",
+        ],
+        [
+          "One crowded exit",
+          "Move more drivers into one cell. What changes when a search has to visit four keys?",
+        ],
+        [
+          "Compare the stores",
+          "Run the same 200 pickups on six layouts. Check the answers before comparing the timings.",
+        ],
+      ];
+      let page = 0,
+        step = 0,
+        timer = null,
+        live = false,
+        busy = false;
+      let state = null,
+        session = null,
+        seq = 0,
+        offset = 0,
+        results = null,
+        clock = 0,
+        report = null,
+        bench = null,
+        stamp = 0;
+      const journey = [
+        [
+          120,
+          "814 · First report",
+          "B is 120 m east of the cell edge. Try moving Mina closer.",
+        ],
+        [
+          20,
+          "816 · Accepted",
+          "B moves closer. Try searching only Mina’s cell.",
+        ],
+        [
+          20,
+          "815 · Older",
+          "Report 815 arrives late. Version 816 still owns the position.",
+        ],
+        [
+          20,
+          "12 seconds · Expired",
+          "The raw marker stays. The pickup list drops B until a fresh report arrives.",
+        ],
+        [
+          -10,
+          "817 · Reconnected",
+          "B reports from the west cell. The east cell no longer counts B.",
+        ],
+      ];
+      function stop() {
+        clearTimeout(timer);
+        timer = null;
+        $("play").textContent = "Play";
+      }
+      function advance(n, auto = false) {
+        if (!auto) stop();
+        step = Math.max(0, Math.min(page === 0 ? 4 : 3, n));
+        render(true);
+        if (auto && step < (page === 0 ? 4 : 3))
+          timer = setTimeout(
+            () => advance(step + 1, true),
+            3000 / +$("speed").value,
+          );
+        else stop();
+      }
+      $("play").onclick = () => {
+        if (timer) return stop();
+        if (step === (page === 0 ? 4 : 3)) step = 0;
+        $("play").textContent = "Pause";
+        timer = 1;
+        advance(step, true);
+      };
+      $("back").onclick = () => advance(step - 1);
+      $("next").onclick = () => advance(step + 1);
+      $("reset").onclick = () => openPage(page);
+      $("theme").onclick = () => {
+        $("theme").textContent = document.documentElement.classList.toggle(
+          "light",
+        )
+          ? "Night"
+          : "Daylight";
+      };
+      const tabs = [...document.querySelectorAll("nav button")];
+      tabs.forEach((b, i) => (b.onclick = () => openPage(i)));
+      function openPage(i) {
+        stop();
+        page = i;
+        step = 0;
+        live = false;
+        results = null;
+        tabs.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+        $("title").textContent = pages[i][0];
+        $("question").textContent = pages[i][1];
+        $("drawer").hidden = true;
+        $("error").textContent = "";
+        $("details").innerHTML = "";
+        $("table").innerHTML = "";
+        $("playback").hidden = i > 1;
+        const controls = $("controls");
+        if (i === 0) {
+          controls.innerHTML = `<div class="row"><button id="replay">Replay</button><button id="live">Live service</button></div><p id="mode"></p>${range("pickup", "Mina from cell edge", -60, 60, -20, 5)}${range("radius", "Search radius", 10, 150, 100, 5)}
+ <label id="shortcut"><input style="min-height:0;width:19px;height:19px;vertical-align:middle" type="checkbox" id="only"> Search only Mina’s cell</label><div id="actions" hidden><div class="row"><button class="primary" id="send">Send B east</button><button id="move">Move B west</button><button id="late">Send older</button><button id="find">Search</button><button id="clean">Clean up</button><button id="clear">Reset B</button></div><small>Each accepted report restarts the countdown. Reset B clears B’s position. Clean up removes expired demo entries.</small></div>`;
+          $("only").onchange = () => render(true);
+          $("live").onclick = () => switchMode(true);
+          $("replay").onclick = () => switchMode(false);
+          $("send").onclick = () => send(90.4302);
+          $("move").onclick = () => send(90.4299);
+          $("late").onclick = () => send(90.4306, true);
+          $("find").onclick = () => run(search);
+          $("clean").onclick = () =>
+            run(async () => {
+              const r = await api("/explorer/scenario", { action: "cleanup" });
+              await refresh(true);
+              explain(
+                "Cleanup",
+                r.removed + " expired entries removed from the demo.",
+              );
+            });
+          $("clear").onclick = () =>
+            run(async () => {
+              await signIn();
+              await refresh(true);
+              explain(
+                "Session opened",
+                "B has a new session. Old reports cannot move the car.",
+              );
+            });
+          for (const id of ["radius", "pickup"])
+            $(id).oninput = () => {
+              results = null;
+              render(true);
+            };
+          switchMode(false);
+        } else if (i === 1) {
+          controls.innerHTML =
+            "<h2>Coordinate model</h2>" +
+            range("x", "Horizontal", 0, 7, 6) +
+            range("y", "Vertical", 0, 7, 3) +
+            "<p>A point on a cut belongs to the upper half. Each step reads one horizontal bit, then one vertical bit.</p>";
+          for (const id of ["x", "y"])
+            $(id).oninput = () => {
+              stop();
+              render(true);
+            };
+        } else if (i === 2) {
+          controls.innerHTML =
+            "<h2>Calculated load</h2>" +
+            range("crowd", "Drivers at the exit", 0, 10000, 2500, 100) +
+            range("requests", "Searches at the exit", 0, 200, 50, 10) +
+            '<p>Each driver writes once. Each search visits every key at this exit. The model spreads writes evenly.</p><div class="row"><button id="calm">Quiet exit</button><button id="rush">Stadium rush</button></div>' +
+            '<details><summary>Stage 16 · Optional Docker exercise</summary><p>Start the three containers in Stage 16 first. The stadium model and database benchmark work without them.</p><button id="probe">Check local Redis</button><p id="owners" role="status"></p></details>';
+          for (const id of ["crowd", "requests"])
+            $(id).oninput = () => render(true);
+          $("calm").onclick = () => preset(100, 10);
+          $("rush").onclick = () => preset(10000, 200);
+          $("probe").onclick = () =>
+            run(async () => {
+              $("owners").textContent = "Checking the three local ports…";
+              const rows = await api("/explorer/owners").catch((error) => {
+                $("owners").textContent = "";
+                throw error;
+              });
+              if (rows.every((row) => !row.reachable)) {
+                $("owners").textContent =
+                  "No local Redis instances replied. Check the Stage 16 containers. Your managed Redis connection is separate.";
+                return;
+              }
+              if (page === 2)
+                $("owners").textContent =
+                  "Optional Docker exercise · " +
+                  rows
+                    .map(
+                      (r) =>
+                        r.port + " " + (r.reachable ? "online" : "unreachable"),
+                    )
+                    .join(" · ");
+            });
+        } else {
+          controls.innerHTML =
+            '<h2>Measured on this VM</h2><p>Each run loads 10,000 drivers per track and writes to both lab databases. Let the run finish before starting another.</p><button id="start" class="primary">Run benchmark</button><p id="progress" role="status"></p>';
+          $("start").onclick = () =>
+            run(async () => {
+              bench = await api("/explorer/benchmark", {});
+              if (page === 3) compare(true);
+            });
+          refresh();
+        }
+        render(false);
+      }
+      function switchMode(on) {
+        stop();
+        live = on;
+        results = null;
+        step = 0;
+        $("drawer").hidden = true;
+        $("actions").hidden = !on;
+        $("shortcut").hidden = on;
+        $("playback").hidden = on;
+        $("live").className = on ? "primary" : "";
+        $("replay").className = on ? "" : "primary";
+        $("mode").textContent = on
+          ? "Live · The terminal shares this driver. The first send signs B in."
+          : "Illustrative replay · Step through five events without changing Redis.";
+        render(false);
+        if (on) refresh();
+      }
+      function render(active) {
+        $("back").disabled = step === 0;
+        $("next").disabled = step === (page === 0 ? 4 : 3);
+        [station, bits, stadium, compare][page](active);
+      }
+      const meter = 111194.9266 * Math.cos((23.732 * Math.PI) / 180);
+      function station(active) {
+        const m = +$("pickup").value,
+          r = +$("radius").value;
+        $("pickupValue").textContent =
+          Math.abs(m) + " m " + (m < 0 ? "west" : m ? "east" : "on edge");
+        $("radiusValue").textContent = r + " m";
+        const pos = state?.raw,
+          record = state?.live;
+        const b = live
+          ? pos
+            ? (Number(pos[0]) - 90.43) * meter
+            : null
+          : journey[step][0];
+        const eligible = live ? record?.status === "available" : step !== 3;
+        const missed =
+          !live &&
+          $("only").checked &&
+          m < 0 !== b < 0 &&
+          eligible &&
+          Math.abs(m - b) <= r;
+        const found = live
+          ? results?.drivers.find((d) => d.driverId === "B")
+          : !missed && eligible && Math.abs(m - b) <= r;
+        const near = live ? found?.distanceM : Math.abs(m - b);
+        const scale = Math.min(1.55, 148 / r),
+          mx = 310 + m * scale,
+          bx = 310 + b * scale;
+        const visible =
+          b !== null &&
+          Math.abs(bx - 310) < 263 &&
+          (!live || Math.abs(Number(pos[1]) - 23.732) < 0.00001);
+        let svg =
+          box(0, 0, 310, 376, blue).replace("/>", ' opacity=".045"/>') +
+          box(310, 0, 310, 376, sea).replace("/>", ' opacity=".045"/>');
+        for (const x of [54, 183, 408, 555])
+          svg += path("M" + x + " 0v376", "var(--road)", 11);
+        for (const y of [81, 195, 308])
+          svg += path("M0 " + y + "h620", "var(--road)", y === 195 ? 42 : 12);
+        svg +=
+          path("M0 195h620", bg, 2, 'stroke-dasharray="10 10"') +
+          box(63, 93, 111, 72, "var(--park)", 7);
+        svg +=
+          group(
+            118,
+            128,
+            path(
+              "M-38 20H38M-32 18V-12H32V18M-40 -12L0 -33L40 -12ZM-15 18V-2H15V18M0 0V18",
+              ink,
+              3,
+            ),
+          ) + label(119, 64, "Station");
+        svg +=
+          path("M310 0V376", warn, 2, 'stroke-dasharray="6 6"') +
+          label(310, 32, "Cell edge", warn) +
+          label(151, 354, "West · 0_-1", blue) +
+          label(471, 354, "East · 0_0", sea);
+        svg += `<circle cx="${mx}" cy="195" r="${r * scale}" fill="${blue}" fill-opacity=".085" stroke="${blue}" stroke-width="2" stroke-dasharray="7 6"/>`;
+        if (active && visible)
+          svg += trace(
+            `M${mx} 195 Q${(mx + bx) / 2} 110 ${bx} 195`,
+            missed ? red : eligible ? sea : warn,
+          );
+        svg +=
+          group(
+            mx,
+            195,
+            `<path d="M0 0Q-18 -21 -18 -32A18 18 0 1 1 18 -32Q18 -21 0 0" fill="${blue}" stroke="${bg}" stroke-width="2"/><circle cy="-32" r="6" fill="${bg}"/>`,
+          ) + label(mx, 130, "Mina", blue);
+        if (visible)
+          svg +=
+            path(`M${bx} 195v33`, eligible ? sea : warn, 3) +
+            car(bx, 238, eligible ? sea : warn) +
+            label(
+              bx,
+              282,
+              eligible ? "Driver B" : "B · last seen",
+              eligible ? sea : warn,
+            );
+        else
+          svg += label(
+            310,
+            271,
+            b === null
+              ? state
+                ? "No marker"
+                : "No reading"
+              : "B outside view",
+            warn,
+          );
+        draw(
+          svg,
+          "Station, " +
+            r +
+            " m radius. " +
+            (visible
+              ? "B is " +
+                Math.round(Math.abs(b)) +
+                " m " +
+                (b < 0 ? "west" : "east") +
+                " of the edge."
+              : "No marker in view."),
+        );
+        if (!live) {
+          $("details").innerHTML = metrics([
+            ["Event", step + 1 + " / 5"],
+            ["Distance", near + " m"],
+            ["Pickup list", found ? "B" : "Empty"],
+            [
+              "Cells searched",
+              !$("only").checked && m - r < 0 && m + r >= 0 ? 2 : 1,
+            ],
+          ]);
+          if (active)
+            explain(
+              missed ? "Missed across the edge" : journey[step][1],
+              missed
+                ? "B is close enough. Clear the checkbox to search both cells."
+                : journey[step][2] +
+                    " Current search · " +
+                    (found
+                      ? "B qualifies."
+                      : eligible
+                        ? "B is outside the radius."
+                        : "B has expired."),
+            );
+        } else {
+          $("late").disabled = busy || !report;
+          $("details").innerHTML = state
+            ? metrics([
+                ["Geo marker", pos ? "Present" : "Absent"],
+                [
+                  "Live B",
+                  record ? "#" + record.seq + " · " + record.status : "Absent",
+                ],
+                ["Lease", '<span id="ttl"></span>'],
+                [
+                  "Last search",
+                  results
+                    ? found
+                      ? "B · " + near.toFixed(2) + " m"
+                      : "B absent"
+                    : "Run Search",
+                ],
+                ["Keys visited", results ? results.keys.length : "?"],
+              ])
+            : "<p>Waiting for the service.</p>";
+          tick();
+          if (active === true && !results)
+            explain(
+              "Search changed",
+              "Choose Search to query the new pickup and radius.",
+            );
+        }
+      }
+      function bits(active) {
+        const x = +$("x").value,
+          y = +$("y").value,
+          bin = (v) => v.toString(2).padStart(3, "0");
+        $("xValue").textContent = x;
+        $("yValue").textContent = y;
+        let s = "",
+          code = "";
+        for (let i = 0; i < 3; i++) {
+          const l = 25 + i * 204,
+            size = 164,
+            w = size / 2 ** (i + 1),
+            d = 2 ** (2 - i),
+            left = l + Math.floor(x / d) * w,
+            top = 250 - (1 + Math.floor(y / d)) * w;
+          code += bin(x)[i] + bin(y)[i];
+          s += label(l + 82, 52, "Pair " + (i + 1), i < step ? sea : ink);
+          if (i < step)
+            s += box(left, top, w, w, sea).replace("/>", ' opacity=".28"/>');
+          for (let j = 0; j <= 8; j++)
+            s += path(
+              `M${l + j * 20.5} 86v164M${l} ${86 + j * 20.5}h164`,
+              line,
+              1,
+            );
+          if (i < step) s += path(`M${left} ${top}h${w}v${w}h-${w}Z`, sea, 2);
+          s +=
+            `<circle cx="${l + x * 20.5}" cy="${250 - y * 20.5}" r="5" fill="${warn}"/>` +
+            label(l + 82, 291, i < step ? code : "?", i < step ? sea : ink);
+          if (active && i === step - 1)
+            s += trace(`M${left} ${top}h${w}v${w}h-${w}Z`, sea);
+        }
+        draw(
+          s + label(310, 345, "Point (" + x + ", " + y + ")", warn),
+          "Alternating horizontal and vertical bits for " + x + ", " + y,
+        );
+        $("details").innerHTML = metrics([
+          ["Horizontal", bin(x)],
+          ["Vertical", bin(y)],
+          ["Interleaved", code.slice(0, 2 * step) || "No cuts yet"],
+        ]);
+        if (active)
+          explain(
+            "Rectangle " + (step + 1),
+            "The remaining square measures " +
+              (8 >> step) +
+              " by " +
+              (8 >> step) +
+              " units. " +
+              (step === 3
+                ? "Redis uses 26 bit pairs for its score."
+                : "Try the next pair."),
+          );
+      }
+      function preset(n, q) {
+        $("crowd").value = n;
+        $("requests").value = q;
+        render(true);
+      }
+      function stadium(active) {
+        const n = +$("crowd").value,
+          q = +$("requests").value,
+          one = n + q,
+          four = Math.ceil(n / 4) + q;
+        $("crowdValue").textContent = n;
+        $("requestsValue").textContent = q;
+        let s =
+          label(145, 46, "One key") +
+          label(460, 46, "Four keys") +
+          path("M306 22V355");
+        for (const [x, count] of [
+          [145, 1],
+          [460, 4],
+        ]) {
+          s += car(x, 101, blue);
+          for (let i = 0; i < count; i++) {
+            const cx = x + (i - (count - 1) / 2) * 74,
+              d = `M${x} 128L${cx} 192`;
+            s += path(d, line, 3) + db(cx, 233, count === 1 ? warn : sea);
+            if (active && (q || n)) s += trace(d, count === 1 ? warn : sea);
+          }
+          s +=
+            label(
+              x,
+              312,
+              (count === 1 ? one : four) + " peak ops",
+              count === 1 ? warn : sea,
+            ) + label(x, 346, q * count + " key visits");
+        }
+        draw(s, "Peak operations per key change from " + one + " to " + four);
+        if (active)
+          explain(
+            "One exit, two layouts",
+            "The busiest key handles " +
+              (one - four) +
+              " fewer operations. The searches add " +
+              3 * q +
+              " extra key visits. One Redis process still does all the work.",
+          );
+      }
+      function compare(active) {
+        const rows = bench?.summaries || [],
+          running = bench?.running;
+        $("start").disabled = busy || !!running;
+        $("progress").textContent = bench
+          ? (running
+              ? "Running"
+              : bench.code === 0
+                ? "Finished"
+                : "Run interrupted") +
+            " · " +
+            rows.length +
+            " / 6 tracks"
+          : "No run yet.";
+        let s = label(310, 42, "Mixed search p99 · ms");
+        if (!rows.length)
+          s +=
+            db(147, 175, blue) +
+            db(473, 175, sea) +
+            label(147, 252, "PostgreSQL") +
+            label(473, 252, "Redis Geo") +
+            label(310, 328, "Waiting for measurements");
+        const max = Math.max(1, ...rows.map((r) => r.mixedQueries.p99Ms));
+        rows.forEach((r, i) => {
+          const y = 80 + i * 49,
+            w = (330 * r.mixedQueries.p99Ms) / max;
+          s +=
+            label(126, y + 6, r.track, ink, "end") +
+            box(146, y - 9, w, 18, i ? sea : blue, 3) +
+            label(588, y + 6, String(r.mixedQueries.p99Ms), ink, "end");
+          if (active && i === rows.length - 1)
+            s += trace("M146 " + y + "h" + w, ink);
+        });
+        draw(s, "Measured 99th percentile search times during writes");
+        $("table").innerHTML = rows.length
+          ? "<table><thead><tr><th>Track</th><th>Verified</th><th>Updates/s</th><th>Snapshot p99 (ms)</th><th>Peak ops</th><th>Key visits</th></tr></thead><tbody>" +
+            rows
+              .map(
+                (r) =>
+                  `<tr><td>${r.track}</td><td>${r.verified}</td><td>${r.updatesPerSec}</td><td>${r.snapshot.p99Ms}</td><td>${r.distribution?.peak ?? "n/a"}</td><td>${r.distribution?.visits ?? "n/a"}</td></tr>`,
+              )
+              .join("") +
+            "</tbody></table>"
+          : "";
+        if (active)
+          explain(
+            running
+              ? "Benchmark underway"
+              : bench?.code === 0
+                ? "Run complete"
+                : "Run interrupted",
+            rows.length === 6
+              ? "Compare hot-cell with hot-split. Did a smaller peak also reduce the slowest searches?"
+              : running
+                ? "Each track checks the results against a full scan. You can change views while it runs."
+                : "Check the server terminal before retrying. Partial results cover completed tracks only.",
+          );
+      }
+      async function api(path, body) {
+        const r = await fetch(path, {
+          cache: "no-store",
+          signal: AbortSignal.timeout(15000),
+          ...(body
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {}),
+        });
+        if (!r.ok)
+          throw Error(
+            (await r.json().catch(() => ({}))).error ||
+              "Request failed · " + r.status,
+          );
+        return r.json();
+      }
+      async function run(fn) {
+        if (busy) return;
+        busy = true;
+        $("error").textContent = "";
+        const buttons = [
+          ...document.querySelectorAll("button,input,select"),
+        ].filter((b) => b.id !== "theme" && !b.disabled);
+        buttons.forEach((b) => (b.disabled = true));
+        try {
+          await fn();
+        } catch (e) {
+          $("error").textContent =
+            e.message + " · Check the service and retry.";
+        } finally {
+          busy = false;
+          buttons.forEach((b) => (b.disabled = false));
+          if (live) station($("error").textContent ? false : "action");
+          if (page === 3) compare(false);
+        }
+      }
+      function tick() {
+        if ($("ttl"))
+          $("ttl").textContent =
+            state.remainingMs < 0
+              ? "Absent"
+              : Math.max(
+                  0,
+                  (state.remainingMs - performance.now() + clock) / 1000,
+                ).toFixed(1) + " s";
+      }
+      let fetching = false;
+      async function refresh(force = false) {
+        if (fetching && !force) return;
+        const token = ++stamp;
+        fetching = true;
+        try {
+          const snapshot = await api("/explorer/state?driverId=B");
+          if (token !== stamp) return;
+          const before = state;
+          state = snapshot;
+          clock = performance.now();
+          offset = (state.serverMs ?? Date.now()) - Date.now();
+          $("connection").textContent = "Service connected";
+          if (session && state.live && session !== state.live.sessionId) {
+            session = null;
+            report = null;
+          }
+          const changed =
+            before &&
+            (before.live?.seq !== state.live?.seq ||
+              before.live?.sessionId !== state.live?.sessionId ||
+              !!before.raw !== !!state.raw);
+          if (live) {
+            if (changed) results = null;
+            if (changed || !before || force)
+              station(changed ? "update" : false);
+            else tick();
+            if (changed && !busy) {
+              if (before.live && !state.live)
+                explain(
+                  "Live record gone",
+                  state.raw
+                    ? "B still has a marker. Choose Search to check eligibility."
+                    : "B has no live record or marker.",
+                );
+              else if (state.live)
+                explain(
+                  "Live update",
+                  "The service now holds report " +
+                    state.live.seq +
+                    " in cell " +
+                    state.live.cellId +
+                    ".",
+                );
+              else
+                explain(
+                  "Marker removed",
+                  "Cleanup or a new session removed the previous position.",
+                );
+            }
+          }
+          const updated =
+            JSON.stringify(bench) !== JSON.stringify(state.benchmark);
+          bench = state.benchmark;
+          if (page === 3 && updated) {
+            if (!bench) $("drawer").hidden = true;
+            compare(!!bench);
+          }
+        } catch (e) {
+          if (token !== stamp) return;
+          $("connection").textContent = "Service unavailable · retrying";
+          state = null;
+          clock = performance.now();
+          results = null;
+          if (live) {
+            station(false);
+            $("drawer").hidden = true;
+          }
+          if (force) throw e;
+        } finally {
+          if (token === stamp) fetching = false;
+        }
+      }
+      async function signIn() {
+        const s = await api("/explorer/scenario", {
+          action: "open",
+          driverId: "B",
+          city: "dhaka",
+        });
+        session = s.sessionId;
+        seq = 813;
+        report = null;
+        results = null;
+      }
+      function send(lon, older = false) {
+        run(async () => {
+          await refresh(true);
+          if (older && !report) throw Error("Send a fresh report first");
+          if (!session) await signIn();
+          const packet = {
+            driverId: "B",
+            city: "dhaka",
+            sessionId: session,
+            seq: older ? report.seq - 1 : seq + 1,
+            timestampMs: older
+              ? report.timestampMs - 4000
+              : Date.now() + offset,
+            lat: 23.732,
+            lon,
+            status: "available",
+            speedKmh: 24,
+          };
+          const response = await api("/drivers/location", packet);
+          if (response.decision === "accepted") {
+            seq = packet.seq;
+            report = packet;
+          }
+          if (response.decision === "session") {
+            session = null;
+            report = null;
+          }
+          results = null;
+          await refresh(true);
+          const note = {
+            accepted:
+              "The service stored B in " +
+              response.cellId +
+              ". Choose Search before the lease expires.",
+            older:
+              "Version " +
+              response.version +
+              " stays in place. An older packet cannot renew the lease.",
+            session:
+              "Another sign-in replaced this session. Send again to start a new one.",
+          };
+          explain(
+            "Report " + packet.seq + " · " + response.decision,
+            note[response.decision] ||
+              "Check the current version and try a fresh report.",
+          );
+        });
+      }
+      async function search() {
+        const lon = 90.43 + Number($("pickup").value) / meter,
+          radiusKm = Number($("radius").value) / 1000;
+        results = null;
+        await refresh(true);
+        results = await api(
+          "/drivers/nearby?city=dhaka&lat=23.732&lon=" +
+            lon +
+            "&radiusKm=" +
+            radiusKm +
+            "&limit=100",
+        );
+        const hit = results.drivers.find((d) => d.driverId === "B");
+        explain(
+          hit ? "B found" : "B absent",
+          results.keys.length +
+            " keys checked. " +
+            (hit
+              ? "B is " + hit.distanceM.toFixed(2) + " m from Mina."
+              : state?.live
+                ? "Check the radius and B’s availability."
+                : "A raw position alone cannot qualify."),
+        );
+      }
+      openPage(0);
+      refresh();
+      setInterval(() => {
+        tick();
+        if (
+          !busy &&
+          !document.hidden &&
+          performance.now() - clock > (live || bench?.running ? 1000 : 6000)
+        )
+          refresh();
+      }, 500);
+      if (window.EventSource) {
+        const stream = new EventSource("/explorer/events");
+        stream.onmessage = (event) => {
+          const e = JSON.parse(event.data);
+          if (busy) return;
+          if (e.type === "search") {
+            if (live)
+              explain(
+                "Search received",
+                e.keys.length +
+                  " keys visited. " +
+                  e.drivers.length +
+                  " drivers returned by the shared service.",
+              );
+          } else refresh();
+        };
+      }
+    </script>
+  </body>
+</html>
