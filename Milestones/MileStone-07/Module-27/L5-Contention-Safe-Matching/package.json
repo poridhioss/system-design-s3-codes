@@ -1,0 +1,5 @@
+{
+  "name":"matching-dispatch-lab","private":true,"type":"module",
+  "scripts":{"start":"node server.js","test":"node --test test_matching_service.js","loadtest":"node load_test_matching.js"},
+  "dependencies":{"express":"4.22.3","ioredis":"5.11.1"}
+}

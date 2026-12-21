@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station dispatch | Matching explorer</title>
+<script>
+const deviceTheme = matchMedia('(prefers-color-scheme: dark)');
+let preference = 'system';
+try {
+  const saved = localStorage.getItem('dispatch.theme');
+  if (saved === 'dark' || saved === 'light') preference = saved;
+} catch {} // Storage can be unavailable in embedded browsers.
+function applyTheme() {
+  document.documentElement.dataset.theme = preference === 'system'
+    ? (deviceTheme.matches ? 'dark' : 'light') : preference;
+}
+applyTheme();
+deviceTheme.addEventListener('change', applyTheme);
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102c37;--green:#00695d;--line:#ccd8d6;--dim:#4c656c;--mint:#65ebc6;color:var(--ink);background:#f5f8f6;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums;accent-color:var(--green)}
+body,h1,h2,p{margin:0}
+main{max-width:1180px;padding:0 32px 52px;margin:auto}
+header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:24px 0;font-size:20px;font-weight:750;letter-spacing:-.6px}
+header span{margin-left:auto;margin-right:12px}
+#theme{font-weight:550;font-size:14px;padding-left:34px;background-repeat:no-repeat;background-position:10px center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='17' height='17'%3E%3Ccircle cx='10' cy='10' r='8' stroke='%23097970' stroke-width='2' fill='none'/%3E%3Cpath fill='%23097970' d='M10 2a8 8 0 0 0 0 16Z'/%3E%3C/svg%3E")}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --ink:#edf6fa;--green:#65ebc6;--line:#314452;--dim:#b3c6d2;
+  background:#09141f;
+}
+[data-theme=dark] :is(input,select,button):not(nav button,#steps button,.primary){
+  background-color:#152838;border-color:#526b7c;
+}
+[data-theme=dark] input::placeholder{color:#aabfcc}
+[data-theme=dark] button:not(.primary):enabled:hover,
+[data-theme=dark] #steps button:hover{background-color:#193e46;color:#bcfcec}
+[data-theme=dark] .primary{color:#08261f}
+[data-theme=dark] .primary:hover{background:#96f5db}
+[data-theme=dark] .bad{color:#ffb39c;border-color:#ff9875}
+[data-theme=dark] :focus-visible{outline-color:#ffc16b}
+[data-theme=dark] :is(#scene,.board){outline:1px solid var(--line)}
+small,label,header span{font-size:14px;color:var(--dim);letter-spacing:0;font-weight:550}
+button,input,select{font:inherit;color:inherit;min-height:42px;border:1px solid #aabdbb;border-radius:7px;background:white;padding:8px 13px;max-width:100%}
+button,select{cursor:pointer;font-weight:620;font-size:15px}
+button:hover{background:#ddf3ec;border-color:var(--green)}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #e18519;outline-offset:3px}
+.primary{background:var(--green);border-color:transparent;color:white}
+.primary:hover{background:#004c43}
+nav{justify-content:space-between;border-block:1px solid var(--line);gap:0}
+nav button{border:0;background:none;border-radius:0;padding:15px 5px;color:var(--dim)}
+nav button[aria-current=true]{box-shadow:inset 0 -3px var(--green);color:var(--green)}
+nav b,.tag{color:var(--green);font:650 15px/1.4 system-ui,sans-serif}
+nav b{margin-right:8px}
+section{display:grid;grid-template-columns:1.85fr 1fr;align-items:start;gap:4%;padding-top:32px}
+[hidden]{display:none!important}
+section>*{min-width:0}
+aside{padding-top:10px}
+h1{font-size:clamp(30px,3.3vw,45px);letter-spacing:-.048em;line-height:1.08;margin:12px 0 18px;text-wrap:balance}
+h2{font-size:19px;letter-spacing:-.4px;margin:16px 0 8px}
+p{color:var(--dim);margin:10px 0 18px}
+.board,#scene{background:#10263a;color:white;border-radius:14px;overflow:hidden}
+.board{padding:28px;min-height:350px}
+.board p,.board small{color:#c1d8e3}
+.board .tag{color:var(--mint)}
+#scene svg,.board svg{display:block;width:100%;height:auto}
+#results svg{max-height:115px}
+#scene{aspect-ratio:900/580}
+#steps button{width:100%;display:flex;gap:15px;align-items:center;background:none;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0}
+#steps button:before{content:'';width:15px;height:3px;background:#79928e;margin-left:4px}
+#steps button[aria-current=true]{color:var(--green)}
+#steps button[aria-current=true]:before{background:var(--green);height:8px;clip-path:polygon(0 0,100% 50%,0 100%)}
+#steps button:hover{background:#e5f3ed}
+#seek{width:100%;padding:0;margin:3px 0;display:block;cursor:pointer}
+#time{margin-left:auto}
+label{display:grid;gap:5px;flex:1;min-width:90px}
+label input,label select{width:100%;font-size:16px;color:var(--ink)}
+aside .row,aside>button,aside>label{margin:12px 0}
+.note{margin-top:18px;border-left:3px solid var(--green);padding:6px 14px;overflow-wrap:anywhere}
+.note:empty{display:none}
+.bad{border-color:#bb4526;color:#953116}
+table{width:100%;border-collapse:collapse;margin:12px 0;text-align:right}
+td,th{padding:8px 0;border-bottom:1px solid #395063}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:#b7ccda}
+em{color:#ffbd72;font-style:normal}
+strong{color:var(--mint)}
+.track{height:9px;background:#334c60;margin:10px 0 16px;border-radius:5px;overflow:hidden}
+.track i{height:100%;display:block;background:var(--mint);transition:width .3s}
+.trace{stroke:var(--mint);stroke-width:3;stroke-dasharray:7 7;animation:send .85s linear infinite}
+@keyframes send{to{stroke-dashoffset:-28}}
+.ticket{padding:14px 0;border-top:1px solid #395063}
+.ticket b{font-size:21px}
+.ticket small,.ticket code{display:block;overflow-wrap:anywhere}
+.ticket code{font-size:14px;margin:6px 0}
+.ticket .row{justify-content:space-between}
+#workerState{display:block;margin-bottom:10px}
+@media(max-width:900px){
+main{padding:0 18px 40px}nav button{font-size:14px}nav b{display:none}
+section{grid-template-columns:1fr;gap:12px;padding-top:18px}
+aside{padding:0}header{padding:15px 0}h1{margin:8px 0}
+}
+@media(max-width:650px){
+nav{justify-content:start;column-gap:12px}nav button{padding:9px 0;font-size:13px}
+header span{display:none}#theme{margin-left:auto}header{font-size:18px;gap:7px}.board{padding:17px;min-height:0}
+.row{gap:7px}button,select{padding:8px 10px;font-size:14px}
+#time{font-size:12px}td,th{font-size:13px}.ticket code{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.trace{animation:none}.track i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#10263a"/><path stroke="#65ebc6" fill="none" stroke-width="3" d="M8 10Q19 10 19 20T30 30M8 29Q19 29 19 19T30 9"/><circle cx="30" cy="9" r="3" fill="#ffc16b"/></svg>Station dispatch<span>Real-time location &amp; matching</span>
+<select id="theme" aria-label="Color theme" title="Color theme">
+<option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+</select></header>
+<nav aria-label="Experiments"></nav>
+<section>
+<div>
+<div id="scene"></div>
+<input id="seek" type="range" aria-label="Story time in seconds" min="0" max="11" step=".01" value="0">
+<div class="row"><button id="play" class="primary">Play</button><button id="prev">Back</button><button id="next">Next</button><button id="again">Replay</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><small id="time"></small></div>
+</div>
+<aside>
+<div class="tag">Station pickup / Story</div>
+<h1>Who gets the first offer?</h1>
+<p>Mina and Sami both see B three minutes away. Follow their requests from the curb to the driver’s phone.</p>
+<div id="steps"></div>
+<div class="note" id="caption" aria-live="polite"></div>
+</aside>
+</section>
+<section hidden>
+<div><div class="board" id="results"></div><div class="note" role="status"></div></div>
+<aside><div class="tag">Isolated Redis run</div><h1>How many workers won?</h1>
+<p>Send competing claims through three reservation methods. Each run gets fresh keys and leaves the station alone.</p>
+<div class="row"><label>Contenders<select id="count"><option>10</option><option>50</option><option selected>100</option><option>250</option></select></label>
+<label>Drivers<select id="width"><option>1</option><option>10</option></select></label></div>
+<button class="primary" id="race">Run race</button>
+<p>All three methods use the same acceptance check. Compare duplicate offers with double assignments.</p></aside>
+</section>
+<section hidden>
+<div><div class="board" id="clock"></div><div role="status" class="note"></div></div>
+<aside><div class="tag">Shared station / Live</div><h1>Can B still say yes?</h1>
+<p>A new round clears every station ride, including terminal requests, and restarts recovery.</p>
+<div class="row"><label>Offer lifetime<select id="lease"><option value="15000">15 seconds</option><option value="3000">3 seconds</option></select></label><button class="primary" id="round">Reset &amp; request Mina</button></div>
+<div class="row"><button id="accept">Accept</button><button id="decline">Decline</button></div>
+<button id="late">Accept original offer</button>
+<p>Let B’s timer run out. Try the original offer while A holds the next one. Which ID survives?</p></aside>
+</section>
+<section hidden>
+<div><div class="board" id="model"><span class="tag">Pickup costs</span><p>Choose Compare to calculate both pairings.</p></div><div class="note" role="status"></div></div>
+<aside><div class="tag">Calculated example</div><h1>Who waits longer?</h1>
+<p>Enter road times in seconds. Each passenger pays the full batch delay.</p>
+<div id="matrix"></div>
+<button id="swap">Reverse order</button>
+<div class="row"><label>Batch delay (s)<input id="delay" type="number" min="0" max="60" value="4"></label><label>Idle allowance (s)<input id="band" type="number" min="0" max="120" value="15"></label></div>
+<button class="primary" id="compare">Compare</button>
+<p>The separate fairness model favors the longest idle driver within the allowance above the fastest ETA.</p></aside>
+</section>
+<section hidden>
+<div><div class="board" id="rides"></div><div class="note" role="status"></div></div>
+<aside><div class="tag">Shared station / Live</div><h1>Follow one ride</h1>
+<small id="workerState"></small>
+<div class="row"><button id="reset">Reset station to 15 s</button>
+</div><small>Reset clears all riders and resumes recovery.</small>
+<div class="row"><button class="primary" id="mina">Request Mina</button><button id="both">Request both</button></div>
+<div class="row"><button id="retry">Retry Mina</button><button id="conflict">Reuse key with new fare</button></div>
+<button id="worker">Pause recovery</button>
+<label>Ride ID from the terminal<input id="lookup" placeholder="Paste a ride ID" autocomplete="off"></label>
+<button id="follow">Follow ride</button>
+</aside>
+</section>
+</main>
+<template id="opening"><svg xmlns="http://www.w3.org/2000/svg" width="900" height="580" viewBox="0 0 900 580" role="img" aria-labelledby="title desc">
+<title id="title">Two requests at the curb</title>
+<desc id="desc">Two passengers at the station curb request the same car. B receives one offer and the other passenger sees a new pickup time.</desc>
+<defs><marker id="tip63ebc6" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" viewBox="0 0 20 20" orient="auto" refX="17" refY="10"><path d="M4 2L17 10L4 18" stroke="#63ebc6" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></marker><marker id="tipffc16b" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" viewBox="0 0 20 20" orient="auto" refX="17" refY="10"><path d="M4 2L17 10L4 18" stroke="#ffc16b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+.flow{stroke-dasharray:8 6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{animation:beat 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes beat{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.08)}}
+.q0{animation:flash 6s -6.0s infinite}.q1{animation:flash 6s -4.85s infinite}.q2{animation:flash 6s -3.7s infinite}.q3{animation:flash 6s -2.5500000000000003s infinite}.q4{animation:flash 6s -1.4000000000000004s infinite}@keyframes flash{0%,16%,100%{opacity:1}25%,92%{opacity:.74}}.start,.ask,.done,.tap,.hand{animation:begin 12s infinite both}.ask{animation-name:ask}.done{animation-name:end}.tap{animation-name:tap}.hand{animation-name:lift}
+@keyframes begin{0%,19%,100%{opacity:1}22%,97%{opacity:0}}
+@keyframes ask{0%,22%,52%,100%{opacity:0}25%,49%{opacity:1}}
+@keyframes end{0%,52%,97%,100%{opacity:0}56%,94%{opacity:1}}
+@keyframes tap{0%,12%,25%,100%{opacity:0}16%,21%{opacity:1}}
+@keyframes lift{0%,9%,35%,100%{transform:translateY(0)}16%,23%{transform:translateY(-6px)}}
+@media not all{*{animation:none!important}.flow{stroke-dasharray:none;opacity:0}.pulse{opacity:.4}.start,.ask,.tap{opacity:0}.done{opacity:1}}</style>
+<rect x="0" y="0" width="900" height="580" rx="18" fill="#0b1a2c" /><g clip-path="url(#view)"><defs><clipPath id="view"><rect width="900" height="580" rx="18"/></clipPath><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#11233e"/><stop offset="1" stop-color="#497886"/></linearGradient><linearGradient id="street" x2="0" y2="1"><stop stop-color="#465b6e"/><stop offset="1" stop-color="#1b2a42"/></linearGradient></defs><rect x="0" y="0" width="900" height="360" rx="0" fill="url(#glass)" /><rect x="0" y="135" width="900" height="154" rx="0" fill="#26465e" /><rect x="-20" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="-16" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="-14" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M-14 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="54" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="58" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="60" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M60 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="128" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="132" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="134" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M134 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="202" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="206" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="208" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M208 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="276" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="280" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="282" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M282 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="350" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="354" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="356" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M356 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="424" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="428" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="430" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M430 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="498" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="502" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="504" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M504 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="572" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="576" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="578" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M578 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="646" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="650" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="652" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M652 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="720" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="724" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="726" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M726 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="794" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="798" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="800" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M800 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="868" y="143" width="65" height="138" rx="3" fill="#19374c" /><rect x="872" y="151" width="57" height="35" rx="0" fill="#50727b" /><rect x="874" y="194" width="53" height="84" rx="0" fill="#395966" /><path d="M874 194l52 74v-50l-18 -24Z" stroke="none" stroke-width="3" fill="#496774" stroke-linecap="round" stroke-linejoin="round" /><rect x="0" y="105" width="900" height="29" rx="0" fill="#102438" /><rect x="0" y="130" width="900" height="5" rx="0" fill="#ffc685" /><rect x="357" y="75" width="186" height="47" rx="6" fill="#155663" stroke="#86d1c7" stroke-width="2"/><text x="450" y="108" fill="#ffffff" font-size="29" font-weight="700" text-anchor="middle" >PICKUP</text><rect x="64" y="135" width="14" height="165" rx="0" fill="#173148" /><rect x="60" y="145" width="22" height="7" rx="4" fill="#ffcf86" /><rect x="330" y="135" width="14" height="165" rx="0" fill="#173148" /><rect x="326" y="145" width="22" height="7" rx="4" fill="#ffcf86" /><rect x="567" y="135" width="14" height="165" rx="0" fill="#173148" /><rect x="563" y="145" width="22" height="7" rx="4" fill="#ffcf86" /><rect x="825" y="135" width="14" height="165" rx="0" fill="#173148" /><rect x="821" y="145" width="22" height="7" rx="4" fill="#ffcf86" /><rect x="0" y="286" width="900" height="76" rx="0" fill="#809797" /><rect x="0" y="334" width="900" height="26" rx="0" fill="#435a70" /><rect x="0" y="334" width="900" height="6" rx="0" fill="#e4e7ce" /><rect x="0" y="360" width="900" height="220" rx="0" fill="url(#street)" /><path d="M-45 286L-200 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="0" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M55 286L-69 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="100" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M155 286L62 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="200" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M255 286L193 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="300" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M355 286L324 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="400" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M455 286L455 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="500" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M555 286L586 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="600" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M655 286L717 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="700" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M755 286L848 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="800" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M855 286L979 334" stroke="#617e83" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="900" y="341" width="48" height="15" rx="0" fill="#ffbc53" /><path d="M330 363l-95.0 75h54l75.0 -75Z" stroke="none" stroke-width="3" fill="#829799" stroke-linecap="round" stroke-linejoin="round" /><path d="M376 363l-57.0 75h54l37.0 -75Z" stroke="none" stroke-width="3" fill="#829799" stroke-linecap="round" stroke-linejoin="round" /><path d="M422 363l-19.0 75h54l-1.0 -75Z" stroke="none" stroke-width="3" fill="#829799" stroke-linecap="round" stroke-linejoin="round" /><path d="M468 363l19.0 75h54l-39.0 -75Z" stroke="none" stroke-width="3" fill="#829799" stroke-linecap="round" stroke-linejoin="round" /><path d="M514 363l57.0 75h54l-77.0 -75Z" stroke="none" stroke-width="3" fill="#829799" stroke-linecap="round" stroke-linejoin="round" /><path d="M560 363l95.0 75h54l-115.0 -75Z" stroke="none" stroke-width="3" fill="#829799" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 0H74L0 315ZM900 0H826L900 315Z" stroke="none" stroke-width="3" fill="#0a1527" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(100 -32) scale(0.67)"><ellipse cx="142" cy="525" rx="130" ry="14" fill="#292241" opacity=".48"/><path d="M62 437V392H90V437" stroke="#24213d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="40" y="426" width="72" height="88" rx="11" fill="#e88a37" stroke="#24213d" stroke-width="4"/><rect x="52" y="435" width="43" height="68" rx="6" fill="#ffa344" /><path d="M62 446V490M81 446V490" stroke="#bd5b30" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="53" cy="517" r="7" fill="#24213d" /><circle cx="100" cy="517" r="7" fill="#24213d" /><path d="M135 393L189 393 211 506H185L159 439 145 509H116Z" stroke="#24213d" stroke-width="4" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><path d="M118 503H145L157 516Q158 523 151 523H113ZM184 503H210L229 515Q230 523 221 523H185Z" stroke="#24213d" stroke-width="3" fill="#fff1db" stroke-linecap="round" stroke-linejoin="round" /><path d="M135 284Q101 287 99 252Q77 276 73 311Q93 327 116 309L138 298" stroke="#24213d" stroke-width="4" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><path d="M137 313L145 278 173 286 173 320Z" stroke="none" stroke-width="3" fill="#ffbb89" stroke-linecap="round" stroke-linejoin="round" /><path d="M123 258Q158 214 181 254L188 277 197 287 188 291Q187 319 159 308L126 288Z" stroke="#24213d" stroke-width="3" fill="#ffbb89" stroke-linecap="round" stroke-linejoin="round" /><path d="M123 303Q88 250 129 230Q168 208 188 256Q166 257 156 243Q152 263 129 268L135 297Z" stroke="#24213d" stroke-width="3" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><circle cx="136" cy="279" r="9" fill="#ffbb89" /><circle cx="177" cy="276" r="3" fill="#24213d" /><path d="M175 296q6 4 11 0" stroke="#24213d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="137" cy="288" r="4" fill="#ffe377" /><path d="M133 308Q105 319 111 363L120 402Q157 421 201 403L182 329Q171 308 133 308" stroke="#24213d" stroke-width="4" fill="#fa8c3d" stroke-linecap="round" stroke-linejoin="round" /><path d="M131 331Q111 337 100 361L79 385" stroke="#24213d" stroke-width="23" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M131 331Q111 337 100 361L79 385" stroke="#ef7937" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="78" cy="389" r="10" fill="#ffbb89" /><path d="M126 310Q146 322 176 312L185 323Q156 341 128 327L96 344 84 332 120 319Z" stroke="#24213d" stroke-width="3" fill="#48c8b5" stroke-linecap="round" stroke-linejoin="round" /><g class="hand"><path d="M163 348L192 379 230 348" stroke="#24213d" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M163 348L192 379 230 348" stroke="#ffa555" stroke-width="19" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(241 327) scale(1)"><g transform="rotate(13)"><g transform="translate(0 0) scale(0.65)"><rect x="-30" y="-52" width="60" height="104" rx="11" fill="#132d42" stroke="#24213d" stroke-width="3"/><rect x="-24" y="-44" width="48" height="81" rx="6" fill="#eafbff" /><circle cx="0" cy="44" r="3" fill="#24213d" /><path d="M-16 16L-3 3 5 6 14 -15" stroke="#007666" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="14" cy="-15" r="5" fill="#b33b28" /></g></g></g><path d="M224 352l12 -16" stroke="#ffbb89" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="236" cy="334" r="6" fill="#ffbb89" /></g><g class="tap"><circle cx="241" cy="324" r="35" fill="none" stroke="#ffc16b" stroke-width="3" class="pulse"/></g></g><ellipse cx="692" cy="320" rx="70" ry="8" fill="#496277"/><path d="M664 238L716 237 732 313H710L690 264 676 313H654Z" stroke="#24213d" stroke-width="3" fill="#323451" stroke-linecap="round" stroke-linejoin="round" /><path d="M655 307h21v11h-35q0-7 14-11M709 307h22v11h-35q0-7 13-11" stroke="#24213d" stroke-width="2" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round" /><rect x="706" y="170" width="37" height="69" rx="16" fill="#18293f" /><path d="M677 173V150H702V178" stroke="none" stroke-width="3" fill="#ce8458" stroke-linecap="round" stroke-linejoin="round" /><path d="M672 169Q694 158 707 171L723 242H660Z" stroke="#24213d" stroke-width="3" fill="#917de0" stroke-linecap="round" stroke-linejoin="round" /><path d="M701 169Q715 198 711 223" stroke="#24213d" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M661 123L654 143 646 148 654 152Q656 170 679 164L702 143V122Z" stroke="#24213d" stroke-width="3" fill="#ce8458" stroke-linecap="round" stroke-linejoin="round" /><path d="M656 127Q642 103 673 105C695 90 721 117 699 149L682 148 680 127Z" stroke="#24213d" stroke-width="2" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><circle cx="686" cy="143" r="6" fill="#ce8458" /><circle cx="662" cy="140" r="2.6" fill="#24213d" /><path d="M655 156l8 -1" stroke="#24213d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g class="hand"><path d="M684 189L657 221 615 201" stroke="#24213d" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M684 189L657 221 615 201" stroke="#a89af2" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(610 189) scale(1)"><g transform="rotate(-12)"><g transform="translate(0 0) scale(0.47)"><rect x="-30" y="-52" width="60" height="104" rx="11" fill="#132d42" stroke="#24213d" stroke-width="3"/><rect x="-24" y="-44" width="48" height="81" rx="6" fill="#eafbff" /><circle cx="0" cy="44" r="3" fill="#24213d" /><path d="M-16 16L-3 3 5 6 14 -15" stroke="#007666" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="14" cy="-15" r="5" fill="#b33b28" /></g></g></g><path d="M617 201l-6 -9" stroke="#ce8458" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g><g class="tap"><circle cx="610" cy="188" r="26" fill="none" stroke="#ffc16b" stroke-width="3" class="pulse"/></g><path d="M0 437Q452 383 900 437V580H0Z" stroke="none" stroke-width="3" fill="#122237" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 448Q452 394 900 448" stroke="#80acb4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-2 582A151 151 0 0 1 300 582" stroke="#081322" stroke-width="36" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-2 582A151 151 0 0 1 300 582" stroke="#3d5267" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M8 523L150 559L288 523L269 560L191 580H107L27 555Z" stroke="none" stroke-width="3" fill="#37485e" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="148" cy="574" rx="63" ry="43" fill="#0a1527"/><text x="148" y="570" fill="#63ebc6" font-size="33" font-weight="700" text-anchor="middle" >B</text><rect x="647" y="476" width="204" height="50" rx="14" fill="#071829" /><path d="M662 486H834" stroke="#40546d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M662 496H834" stroke="#40546d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M662 506H834" stroke="#40546d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M662 516H834" stroke="#40546d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="314" y="395" width="278" height="166" rx="25" fill="#061122" stroke="#8aaab8" stroke-width="4"/><rect x="324" y="405" width="258" height="146" rx="17" fill="#14344a" /><text x="453" y="442" fill="#83caff" font-size="28" font-weight="700" text-anchor="middle" >Driver B</text><rect x="65" y="17" width="256" height="65" rx="16" fill="#0c1e33" stroke="#63ebc6" stroke-width="2"/><text x="79" y="59" fill="#63ebc6" font-size="29" font-weight="700" text-anchor="start" >Mina</text><g class="start"><text x="304" y="59" fill="#ffffff" font-size="27" font-weight="700" text-anchor="end" >B · 3 min</text></g><g class="ask"><text x="304" y="59" fill="#ffffff" font-size="27" font-weight="700" text-anchor="end" >Request</text></g><g class="done"><text x="304" y="59" fill="#ffffff" font-size="27" font-weight="700" text-anchor="end" >B · 3 min</text></g><rect x="574" y="17" width="256" height="65" rx="16" fill="#0c1e33" stroke="#ffc16b" stroke-width="2"/><text x="588" y="59" fill="#ffc16b" font-size="29" font-weight="700" text-anchor="start" >Sami</text><g class="start"><text x="813" y="59" fill="#ffffff" font-size="27" font-weight="700" text-anchor="end" >B · 3 min</text></g><g class="ask"><text x="813" y="59" fill="#ffffff" font-size="27" font-weight="700" text-anchor="end" >Request</text></g><g class="done"><text x="813" y="59" fill="#ffffff" font-size="27" font-weight="700" text-anchor="end" >A · 8 min</text></g><g class="ask"><path d="M285 193Q356 200 398 378" stroke="#63ebc6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip63ebc6)"/><path d="M285 193Q356 200 398 378" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flow" /><path d="M584 193Q523 207 497 378" stroke="#ffc16b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tipffc16b)"/><path d="M584 193Q523 207 497 378" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flow" /></g><g class="done"><path d="M405 385Q355 263 285 218" stroke="#63ebc6" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip63ebc6)"/><path d="M405 385Q355 263 285 218" stroke="#ffffff" stroke-width="3.0" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flow" /><path d="M510 385Q560 255 604 222" stroke="#ffc16b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tipffc16b)"/><path d="M510 385Q560 255 604 222" stroke="#ffffff" stroke-width="3.0" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flow" /></g><g class="start"><text x="453" y="488" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle" >Available</text><text x="453" y="526" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle" >At the curb</text></g><g class="ask"><text x="453" y="488" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle" >Two requests</text><text x="453" y="526" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle" >One driver</text></g><g class="done"><text x="453" y="488" fill="#63ebc6" font-size="32" font-weight="700" text-anchor="middle" >Offer · Mina</text><text x="453" y="526" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle" >Awaiting reply</text></g></g></svg>
+</template>
+<script>
+const $ = id => document.getElementById(id);
+$('theme').value = preference;
+$('theme').onchange = event => {
+  preference = event.target.value;
+  applyTheme();
+  try { localStorage.setItem('dispatch.theme', preference) } catch { }
+};
+const sections = [...document.querySelectorAll('section')];
+let current = 0, busy = false;
+function message(i, text, bad = false) {
+  const out = sections[i].querySelector('.note');
+  out.textContent = text;
+  out.classList.toggle('bad', bad);
+}
+async function api(path, body, key) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (key) headers['Idempotency-Key'] = key;
+  const res = await fetch('/' + path, { method: body ? 'POST' : 'GET', headers, body: JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(30000) });
+  if (!res.headers.get('content-type')?.includes('application/json')) throw Error('Check the dispatch server and port 3001.');
+  const data = await res.json();
+  if (!res.ok) throw Error(res.status + ' · ' + data.error);
+  return data;
+}
+function action(id, fn) {
+  $(id).onclick = async () => {
+    if (busy) return;
+    const i = current;
+    busy = true; version++;
+    const controls = [...document.querySelectorAll('button,select:not(#theme),input')];
+    controls.forEach(el => el.disabled = true);
+    message(i, 'Waiting for the server…');
+    try { message(i, await fn() || ''); }
+    catch (e) { message(i, e.message + '. ' + (e.message.startsWith('409') ? 'Check the current ride ID and offer.' : 'Check the station and try again.'), true) }
+    finally { busy = false; controls.forEach(el => el.disabled = false); renderLive(); }
+  };
+}
+// One clock controls every motion in the original illustration.
+const shadow = $('scene').attachShadow({ mode: 'open' });
+shadow.append($('opening').content.cloneNode(true));
+const svg = shadow.querySelector('svg');
+svg.style.cssText = 'display:block;width:100%;height:auto';
+const motions = svg.getAnimations({ subtree: true });
+motions.forEach(m => m.pause());
+const moments = [0, 1.95, 4, 8], labels = ['Both see driver B', 'Two passengers tap', 'Both requests target B', 'B receives Mina’s offer'];
+const captions = ['The same ETA appears on both phones. Neither rider owns B.', 'Each tap starts a separate ride request.', 'Both requests target B. Which passenger will need a new pickup time?', 'Sami sees A at eight minutes. B still needs to accept Mina’s offer.'];
+let t = 0, frame = 0, last = 0, step = -1;
+function pause() { cancelAnimationFrame(frame); frame = 0; $('play').textContent = 'Play' }
+function seek(v) {
+  t = Math.max(0, Math.min(11, v)); $('seek').value = t; $('time').textContent = t.toFixed(1) + ' / 11 s';
+  motions.forEach(m => m.currentTime = t * 1000);
+
+  const phase = t >= 6.5 ? 3 : t >= 2.8 ? 2 : t >= 1.5 ? 1 : 0;
+  if (step !== phase) {
+    step = phase;
+    [...$('steps').children].forEach((b, i) => b.setAttribute('aria-current', i === step));
+    $('caption').textContent = captions[step];
+  }
+  $('prev').disabled = t === 0; $('next').disabled = step === 3;
+}
+function tick(now) {
+  seek(t + (now - last) * Number($('speed').value) / 1000); last = now;
+  if (t >= 11) pause(); else frame = requestAnimationFrame(tick);
+}
+function play() { pause(); if (t >= 11) seek(0); $('play').textContent = 'Pause'; last = performance.now(); frame = requestAnimationFrame(tick) }
+function jump(v) { pause(); seek(v) }
+
+labels.forEach((text, i) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => jump(moments[i]); $('steps').append(b) });
+$('play').onclick = () => frame ? pause() : play();
+$('again').onclick = () => { jump(0); play() };
+$('seek').oninput = e => jump(+e.target.value);
+$('prev').onclick = () => jump(moments[Math.max(0, step - 1)]);
+$('next').onclick = () => jump(moments[Math.min(3, step + 1)]);
+seek(matchMedia('(prefers-reduced-motion:reduce)').matches ? 8 : 0);
+
+// Requests travel toward a private Redis owner key or a station driver.
+function route(left, right, active, store = false) {
+  return `<svg viewBox="0 0 340 92" role="img" aria-label="${left} to ${right}">
+ <g stroke="#b7d6ed" fill="none" stroke-width="2"><rect x="39" y="10" width="26" height="42" rx="5"/><path d="M47 15h10M49 46h6"/></g>
+ <path d="M80 32H255" stroke="#476177" stroke-width="2" class="${active ? 'trace' : ''}"/>
+ <path d="M247 26l9 6-9 6" fill="none" stroke="#65ebc6" stroke-width="2"/>
+ <g stroke="#ffc16b" stroke-width="2" fill="none">${store ? '<ellipse cx="289" cy="17" rx="21" ry="7"/><path d="M268 17v27a21 7 0 0 0 42 0V17M268 30a21 7 0 0 0 42 0"/>' : '<path d="M265 44V31l7-14h34l7 14v13zM266 30h46M270 37h8m22 0h8M271 44v6m36-6v6"/>'}</g>
+ <g font-size="12" text-anchor="middle" fill="white" font-weight="600"><text x="52" y="75">${left}</text><text x="289" y="75">${right}</text></g></svg>`;
+}
+function raceReady() {
+  $('results').innerHTML = '<div class="tag">Reservation race</div>' + route($('count').value + ' claims', 'Redis', false, true) + '<p>How many successes can one owner key hide?</p>';
+  message(1, '');
+}
+$('count').onchange = $('width').onchange = raceReady; raceReady();
+action('race', async () => {
+  const n = +$('count').value, width = +$('width').value;
+  $('results').innerHTML = route(n + ' claims', 'Redis', true, true) + '<p>Running unsafe, WATCH and Lua…</p>';
+  let data;
+  try { data = await api('race', { n, width }) } catch (e) { raceReady(); throw e }
+  const { rows, control } = data;
+  $('results').innerHTML = `<div class="tag">${width} driver${width === 1 ? '' : 's'} · ${rows[0].workers} workers</div>` + route(n + ' claims', 'Redis', false, true) +
+    `<table><thead><tr><th>Method</th><th>Wins</th><th>Cars</th><th>Duplicates</th><th>Assigned</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.mode.toUpperCase()}</td><td>${r.wins}</td><td>${r.distinct}</td><td>${r.duplicateOffers ? '<em>' + r.duplicateOffers + '</em>' : 0}</td><td>${r.assigned}</td></tr>`).join('')}</tbody></table>
+ <table><tr><th>Method</th><th>Retries</th><th>Service<br>p99 (ms)</th><th>Double<br>assignments</th></tr>${rows.map(r => `<tr><td>${r.mode.toUpperCase()}</td><td>${r.retries}</td><td>${r.serviceMs.p99}</td><td>${r.doubleAssignments}</td></tr>`).join('')}</table>
+ <p>Forced one-driver example · ${control.claims} claims, ${control.stored} stored owner.</p>`;
+  return rows[0].duplicateOffers ? 'The unsafe workers reported more wins than drivers. The acceptance check blocked the extra offers.' : 'No unsafe overlap appeared this time. Try one driver and more contenders. The forced example puts every read before the first write.';
+});
+for (const [name, x, y] of [['Mina', 120, 180], ['Sami', 180, 720]]) {
+  $('matrix').insertAdjacentHTML('beforeend', `<div class="row" data-name="${name}"><label>${name} / X<input type="number" min="0" max="86400" value="${x}"></label><label>${name} / Y<input type="number" min="0" max="86400" value="${y}"></label></div>`);
+}
+function stale() { message(3, 'Inputs changed. Choose Compare to refresh the results.'); $('model').innerHTML = '<p>Choose Compare to update both pairings.</p>' }
+sections[3].oninput = stale;
+$('swap').onclick = () => { $('matrix').append($('matrix').firstElementChild); stale() };
+const bar = (value, max) => `<div class="track"><i style="width:${100 * value / Math.max(1, max)}%"></i></div>`;
+action('compare', async () => {
+  const rows = [...$('matrix').children];
+  const matrix = rows.map(row => [...row.querySelectorAll('input')].map(el => el.valueAsNumber));
+  if ([...sections[3].querySelectorAll('input')].some(el => !el.value || !el.validity.valid)) throw Error('Enter whole seconds within each field’s limits.');
+  const { greedy, batch, fairness } = await api('compare', { matrix, delay: +$('delay').value, band: +$('band').value });
+  const max = Math.max(greedy.total, batch.total);
+  $('model').innerHTML = '<div class="tag">Total passenger-seconds</div>' + [greedy, batch].map((r, i) => `<h2>${i ? 'Batch' : 'Greedy'} · <strong>${r.total}</strong></h2>${bar(r.total, max)}${rows.map((row, j) => row.dataset.name + ' → ' + ['X', 'Y'][r.pair[j]] + ' · ' + r.waits[j] + ' s').join(' &nbsp; / &nbsp; ')}`).join('') +
+    `<h2>Idle preference · 30 rounds</h2><table><tr><th>Car</th><th>ETA</th><th>Offers</th><th>Longest idle</th></tr>${fairness.cars.map(c => `<tr><td>${c.driverId}</td><td>${c.etaSeconds} s</td><td>${c.offers}</td><td>${c.longest} s</td></tr>`).join('')}</table>Mean pickup · <strong>${+fairness.meanPickup.toFixed(2)} s</strong>`;
+  const diff = greedy.total - batch.total;
+  return diff ? 'Batch ' + (diff > 0 ? 'saves ' : 'adds ') + Math.abs(diff) + ' passenger-seconds. Check each rider’s wait.' : 'Both plans cost the same total wait.';
+});
+// All live actions share the terminal station. Playback never calls these routes.
+let stationInfo, offset = 0, original, mina, entries = [], reading = false, version = 0;
+const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), v => v.toString(16).padStart(8, '0')).join('');
+const fare = riderId => api('quotes', { riderId, requestId: uid() });
+const submit = ({ quote, key }) => api('rides/request', quote, key);
+const lookup = id => api('rides/' + encodeURIComponent(id));
+function remember(r) {
+  entries = [r, ...entries.filter(e => e.rideId !== r.rideId)].slice(0, 4);
+  return r;
+}
+async function sync() {
+  const rev = ++version, start = Date.now();
+  const data = await api('station');
+  if (rev !== version) return;
+  stationInfo = data; offset = data.now - (start + Date.now()) / 2;
+  const items = await Promise.all(entries.map(async r => {
+    try { return await lookup(r.rideId) } catch (e) { if (e.message.startsWith('404')) return null; throw e }
+  }));
+  if (rev !== version) return;
+  entries = items.filter(Boolean);
+  if (original && !activeRide()) original = null;
+  if (items.includes(null)) message(current, 'A ride disappeared from this station. Check for a reset and start a fresh request.', true);
+  renderLive();
+}
+async function poll() {
+  if (reading || busy || document.hidden || ![2, 4].includes(current)) return;
+  reading = true;
+  const i = current, rev = version + 1;
+  try { await sync(); if (rev === version && sections[i].querySelector('.note').textContent.startsWith('Refresh failed')) message(i, 'Station connected again.') }
+  catch (e) { if (rev === version) message(i, 'Refresh failed. Showing the last response. Retrying… ' + e.message, true) }
+  finally { reading = false }
+}
+function ticket(r) {
+  const live = r.state === 'OFFERED';
+  return `<div class="ticket"><div class="row"><b>${r.riderId} · ${r.driverId || 'No driver'}</b><strong>${r.state}</strong></div>
+ <small>Generation ${r.generation} · ${r.amountMinor} minor units (${r.currency}) ${r.reason || ''}</small>
+ <code>Ride &nbsp;${r.rideId}</code>${r.offerId ? '<code>Offer ' + r.offerId + '</code>' : ''}
+ ${live ? `<div data-end="${r.untilMs}"><em></em><div class="track"><i></i></div></div>` : ''}</div>`;
+}
+function updateTime() {
+  for (const el of document.querySelectorAll('[data-end]')) {
+    const ms = Math.max(0, +el.dataset.end - Date.now() - offset);
+    el.querySelector('em').textContent = (ms / 1000).toFixed(1) + ' s left';
+    el.querySelector('i').style.width = Math.min(100, 100 * ms / (stationInfo?.leaseMs || 15000)) + '%';
+  }
+}
+const activeRide = () => entries.find(r => r.rideId === original?.rideId);
+function renderLive() {
+  if (![2, 4].includes(current)) return;
+  const r = activeRide(), display = current === 2 ? r : entries[0];
+  const path = route(display?.riderId?.slice(0, 8) || 'Passenger', display?.driverId ? 'Driver ' + display.driverId : 'Station', display?.state === 'OFFERED');
+  const target = current === 2 ? $('clock') : $('rides');
+  const content = current === 2 ? (r ? ticket(r) + '<small>Original offer · ' + original.offerId + '</small>' : '<p>Start a round to watch B’s offer count down.</p>') :
+    entries.map(ticket).join('') || '<p>Request a ride or paste its ID to follow it here.</p>';
+  const html = '<div class="tag">' + (current === 2 ? 'Offer lifetime' : 'Recent rides') + '</div>' + path + content;
+  if (target.snapshot !== html) { target.innerHTML = html; target.snapshot = html }
+  updateTime();
+  $('workerState').textContent = stationInfo ? 'Recovery ' + (stationInfo.paused ? 'paused' : 'running') + ' · ' + stationInfo.leaseMs / 1000 + ' s offers' : 'Checking station…';
+  $('worker').textContent = stationInfo?.paused ? 'Resume recovery' : 'Pause recovery';
+  if (!busy) {
+    $('accept').textContent = 'Accept' + (r?.state === 'OFFERED' ? ' ' + r.driverId : '');
+    $('decline').textContent = 'Decline' + (r?.state === 'OFFERED' ? ' ' + r.driverId : '');
+    $('worker').disabled = !stationInfo;
+    $('retry').disabled = $('conflict').disabled = !mina;
+    $('accept').disabled = $('decline').disabled = r?.state !== 'OFFERED';
+    $('late').disabled = !original?.offerId;
+  }
+}
+async function reset(leaseMs) {
+  await api('station/reset', { leaseMs });
+  entries = []; original = mina = null;
+  message(2, ''); message(4, '');
+  await sync();
+}
+async function requestRides(both) {
+  const quotes = await Promise.all((both ? ['Mina', 'Sami'] : ['Mina']).map(fare));
+  const jobs = quotes.map(quote => ({ quote, key: uid() }));
+  mina = jobs[0];
+  const replies = await Promise.allSettled(jobs.map(async j => remember(await submit(j))));
+  const error = replies.find(x => x.status === 'rejected');
+  if (error) throw error.reason;
+  return replies[0].value;
+}
+action('round', async () => {
+  await reset(+$('lease').value);
+  original = await requestRides(false);
+  return 'Compare the offer ID after a decline or timeout. The ride ID stays the same.';
+});
+async function reply(offer, accepted) {
+  const { driverId, offerId, rideId } = offer;
+  try {
+    const result = remember(await api('drivers/respond', { driverId, offerId, accepted }));
+    return driverId + ' ' + (accepted ? 'accepted' : 'declined') + '. The server returned ' + result.state + ' for generation ' + result.generation + '.';
+  } catch (e) {
+    try { remember(await lookup(rideId)) } catch { }
+    throw e;
+  }
+}
+action('accept', () => reply(activeRide(), true));
+action('decline', () => reply(activeRide(), false));
+action('late', () => reply(original, true));
+action('reset', async () => { await reset(15000); return 'Both drivers are available again.' });
+action('mina', async () => { await requestRides(false); return 'Retry Mina to check the saved ride ID.' });
+action('both', async () => { await requestRides(true); return 'Both requests ran together. Compare the driver IDs.' });
+action('retry', async () => { const r = remember(await submit(mina)); return 'Same request key. Ride ' + r.rideId + ' is ' + r.state + '.' });
+action('conflict', async () => { remember(await submit({ ...mina, quote: await fare('Mina') })); return 'The server admitted the replacement.' });
+action('worker', async () => {
+  const { paused } = await api('station/worker', { paused: !stationInfo.paused });
+  await sync();
+  return paused ? 'The worker paused. Offer clocks keep running.' : 'Recovery resumed. Check the ride state and generation.';
+});
+action('follow', async () => {
+  const id = $('lookup').value.trim();
+  if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id)) throw Error('Paste a valid ride ID.');
+  remember(await lookup(id)); return 'Following ' + id;
+});
+const names = ['Mina’s request', 'Reservation race', 'Offer countdown', 'Matching desk', 'Live dispatch'];
+names.forEach((name, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = '<b>0' + (i + 1) + '</b>' + name;
+  b.setAttribute('aria-current', i === 0);
+  b.onclick = () => {
+    pause(); version++; current = i;
+    sections.forEach((s, j) => { s.hidden = i !== j; document.querySelector('nav').children[j].setAttribute('aria-current', i === j) });
+    if (!i) seek(t);
+    renderLive(); poll();
+  };
+  document.querySelector('nav').append(b);
+});
+setInterval(updateTime, 100);
+setInterval(poll, 900);
+</script>
+</body>
+</html>
