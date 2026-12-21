@@ -1,0 +1,11 @@
+{
+  "name": "surge-pricing-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_surge_service.js",
+    "benchmark": "node benchmark_surge.js"
+  },
+  "dependencies": {"express":"4.22.3","ioredis":"5.11.1"}
+}
