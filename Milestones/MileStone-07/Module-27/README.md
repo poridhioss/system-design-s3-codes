@@ -17,3 +17,4 @@ Refer to the step-by-step lab guides on the Poridhi platform for execution instr
 | M27-L1 | [Uber RESHADED Blueprint](L1-Uber-RESHADED-Blueprint/) | Run `npm install`, `npm test` and `npm start` in the lab folder. Open port `3001` for the explorer. |
 | M27-L2 | [Real-Time Location Ingestion and Sharded Spatial Index](L2-Location-Geo-Index/) | Set `REDIS_URL` and `DATABASE_URL`. Run `npm install`, `npm run test:connections`, `npm test` and `npm start`. Open port `3001` for the explorer. |
 | M27-L3 | [Road-Network ETA and Live Traffic Caching Service](L3-Road-Graph-ETA/) | Set `REDIS_URL`. Run `npm install`, `npm test` and `npm start`. Open port `3001` for the explorer. |
+| M27-L4 | [Dynamic Surge Pricing & Marketplace Equilibrium](L4-Dynamic-Surge-Pricing/) | Set `REDIS_URL`. Run `npm install`, `npm test` and `npm start`. Open port `3001` for the explorer. |

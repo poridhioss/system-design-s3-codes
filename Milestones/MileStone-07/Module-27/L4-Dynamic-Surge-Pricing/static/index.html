@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Station pricing | Marketplace explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #111719;
+      --fg: #f3f5f2;
+      --panel: #1a2428;
+      --edge: #38484e;
+      --dim: #b0c0c5;
+      --green: #6ae4bd;
+      --blue: #85caff;
+      --amber: #ffbb68;
+      --bad: #ff9086;
+      --btn: #253338;
+    }
+    :root.light {
+      color-scheme: light;
+      --bg: #f5f6f2;
+      --fg: #17262d;
+      --panel: #fff;
+      --edge: #c2cece;
+      --dim: #46585e;
+      --green: #00684f;
+      --blue: #125c96;
+      --amber: #994706;
+      --bad: #a0291f;
+      --btn: #e6eeef;
+    }
+    body {
+      margin: 0;
+      font:
+        16px/1.48 system-ui,
+        sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    main {
+      max-width: 1240px;
+      margin: auto;
+      padding: 0 clamp(14px, 3vw, 42px) 48px;
+    }
+    header,
+    nav,
+    .row,
+    .transport,
+    .heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 20px 0 16px;
+    }
+    header svg {
+      color: var(--green);
+    }
+    h1 {
+      font-size: 21px;
+      letter-spacing: -0.6px;
+      margin: 0;
+    }
+    header button {
+      margin-left: auto;
+    }
+    button,
+    select {
+      font: 600 14px/1.2 system-ui;
+      min-height: 42px;
+      padding: 10px 15px;
+      color: var(--fg);
+      background: var(--btn);
+      border: 1px solid var(--edge);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--green);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    button.primary,
+    button[aria-pressed="true"] {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--bg);
+    }
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+    nav {
+      gap: 24px;
+      border-bottom: 1px solid var(--edge);
+      margin-bottom: 22px;
+    }
+    nav a {
+      padding: 12px 2px;
+      border-bottom: 3px solid transparent;
+      text-decoration: none;
+      color: var(--dim);
+      font-weight: 600;
+      font-size: 15px;
+    }
+    nav a[aria-current] {
+      color: var(--green);
+      border-color: currentColor;
+    }
+    section {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr);
+      gap: clamp(18px, 3vw, 42px);
+    }
+    section[hidden],
+    [hidden] {
+      display: none !important;
+    }
+    article,
+    aside {
+      min-width: 0;
+    }
+    h2 {
+      font-size: clamp(24px, 2.4vw, 34px);
+      line-height: 1.16;
+      letter-spacing: -0.8px;
+      margin: 8px 0 14px;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 20px 0 8px;
+    }
+    p {
+      color: var(--dim);
+      margin: 8px 0 16px;
+    }
+    small,
+    .tag {
+      color: var(--dim);
+      font-size: 14px;
+    }
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+    article > svg,
+    #scene svg {
+      width: 100%;
+      height: auto;
+    }
+    #scene {
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .transport {
+      padding: 14px 0;
+      gap: 7px;
+    }
+    .transport button,
+    .transport select {
+      padding: 9px 13px;
+    }
+    .transport output {
+      margin-left: auto;
+    }
+    output,
+    td,
+    b,
+    code,
+    .num {
+      font:
+        600 15px/1.45 ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--green);
+      min-height: 28px;
+      cursor: pointer;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 5px;
+      font-size: 15px;
+    }
+    label input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--green);
+      margin: 0;
+    }
+    .drawer:not(:empty) {
+      margin: 9px 0 0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--green);
+      background: var(--panel);
+      animation: reveal 0.25s ease-out;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+    .storySteps {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0;
+    }
+    .storySteps button {
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      color: var(--dim);
+      padding: 12px 0;
+      text-align: left;
+      gap: 16px;
+      font-size: 16px;
+    }
+    .storySteps li {
+      border-top: 1px solid var(--edge);
+    }
+    .storySteps button.active {
+      color: var(--green);
+    }
+    .storySteps b {
+      font-size: 14px;
+    }
+    .board {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .heading {
+      justify-content: space-between;
+    }
+    .heading strong {
+      font-size: 18px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 10px;
+      text-align: left;
+      font-size: 15px;
+    }
+    th,
+    td {
+      padding: 8px 2px;
+      border-bottom: 1px solid var(--edge);
+      text-align: right;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      font-weight: 500;
+      color: var(--dim);
+    }
+    .cold {
+      color: var(--blue);
+    }
+    .hot {
+      color: var(--amber);
+    }
+    .ok {
+      color: var(--green);
+    }
+    .err {
+      color: var(--bad);
+    }
+    #district text,
+    #network text,
+    #lanes text {
+      font-family: system-ui;
+      font-size: 22px;
+      font-weight: 600;
+      fill: var(--fg);
+    }
+    #district .big {
+      font-size: 38px;
+    }
+    #district .small {
+      font-size: 19px;
+      fill: var(--dim);
+    }
+    #district .road {
+      fill: var(--btn);
+      stroke: var(--edge);
+      stroke-width: 2;
+    }
+    #district .selected {
+      fill: var(--green);
+      opacity: 0.13;
+    }
+    .flowing {
+      stroke: var(--green);
+      stroke-width: 4;
+      fill: none;
+      stroke-dasharray: 9 14;
+      animation: trace 0.85s linear 2;
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+    @keyframes trace {
+      to {
+        stroke-dashoffset: -92;
+      }
+    }
+    #network .flowing {
+      stroke: currentColor;
+    }
+    #timeline {
+      height: 8px;
+      background: var(--edge);
+      overflow: hidden;
+      border-radius: 3px;
+      margin-top: 12px;
+    }
+    #timeline div {
+      height: 100%;
+      background: var(--green);
+      width: 0;
+    }
+    #receipt {
+      padding: 12px 0;
+      overflow-wrap: anywhere;
+    }
+    #result {
+      margin-top: 18px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--edge);
+      margin: 20px 0;
+    }
+    #liveMessage,
+    #notice {
+      overflow-wrap: anywhere;
+    }
+    #liveMessage {
+      min-height: 44px;
+    }
+    #network {
+      margin: 6px auto;
+    }
+    #lanes {
+      margin-top: 12px;
+    }
+    #simulation .board {
+      padding: 12px;
+    }
+    @media (max-width: 850px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding-top: 14px;
+      }
+      nav {
+        gap: 0;
+        justify-content: space-between;
+        margin-bottom: 15px;
+      }
+      nav a {
+        font-size: 14px;
+      }
+      aside h2 {
+        font-size: 25px;
+      }
+      aside {
+        border-top: 1px solid var(--edge);
+        padding-top: 15px;
+      }
+      .storySteps {
+        margin-top: 10px;
+      }
+    }
+    @media (max-width: 540px) {
+      main {
+        padding-inline: 12px;
+      }
+      .transport {
+        gap: 6px;
+      }
+      .transport button,
+      .transport select,
+      button,
+      select {
+        padding: 9px 10px;
+        font-size: 14px;
+      }
+      .transport output {
+        font-size: 13px;
+      }
+      .transport input {
+        order: 4;
+      }
+      .board {
+        padding: 10px;
+      }
+      h1 {
+        font-size: 19px;
+      }
+      th,
+      td {
+        font-size: 13px;
+      }
+      td {
+        font-weight: 600;
+      }
+      .tag,
+      small {
+        font-size: 13px;
+      }
+      nav a {
+        font-size: 13px;
+      }
+      #district text,
+      #network text,
+      #lanes text {
+        font-size: 24px;
+      }
+      .heading strong {
+        font-size: 16px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flowing,
+      .drawer:not(:empty) {
+        animation: none;
+      }
+      .flowing {
+        stroke-dasharray: none;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path
+          d="M3 29V12L18 4l15 8v17M1 31h34M11 30v-9h14v9"
+          stroke="currentColor"
+          stroke-width="2.5"
+          fill="none"
+        />
+        <circle cx="18" cy="13" r="3.5" fill="currentColor" />
+      </svg>
+      <h1>Station pricing</h1>
+      <button id="theme">Daylight</button>
+    </header>
+    <nav aria-label="Experiments">
+      <a href="#story">Mina’s story</a><a href="#boundary">Boundary</a
+      ><a href="#simulation">Replay</a><a href="#live">Live station</a>
+    </nav>
+    <section id="story">
+      <article>
+        <div id="scene"><svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+<title id="title">Station arrivals</title>
+<desc id="desc">Mina checks a BDT 200 estimate. A train brings a crowd, cars leave and the fresh estimate rises to BDT 280.</desc>
+<defs><marker id="tip63ebc6" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" viewBox="0 0 20 20" orient="auto" refX="17" refY="10"><path d="M4 2L17 10L4 18" stroke="#63ebc6" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></marker><marker id="tipfff3a2" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" viewBox="0 0 20 20" orient="auto" refX="17" refY="10"><path d="M4 2L17 10L4 18" stroke="#fff3a2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
+<style>#scene text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+.flow{stroke-dasharray:8 6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{animation:beat 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes beat{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.08)}}
+.train,.cab,.arrival,.door,.hand,.before,.after,.rush,.reply,.tap{animation:arrive 12s infinite both}
+.train{animation-name:arrive}.door{animation-name:open}.d0{--slide:-42px}.d1{--slide:42px}
+.cab{animation-name:depart}.c0{--dx:355px}.c1{--dx:263px}.c2{--dx:166px}
+.arrival{animation-name:walk}.a0,.a2{--walk:32px}.a1,.a3{--walk:38px}.a4{--walk:100px}
+.hand{animation-name:lift;transform-origin:163px 348px}.before{animation-name:before}.after{animation-name:after}
+.rush{animation-name:rush}.reply,.tap{animation-name:reply}.still{display:none}
+@keyframes arrive{0%{transform:translateX(-470px);opacity:0}2%{opacity:1}28%,86%{transform:translateX(0);opacity:1}97%,99%{transform:translateX(580px);opacity:0}100%{transform:translateX(-470px);opacity:0}}
+@keyframes open{0%,28%,85%,100%{transform:none}36%,76%{transform:translateX(var(--slide))}}
+@keyframes walk{0%,30%,94%,100%{opacity:0;transform:translate(-12px,-46px)}42%{opacity:1;transform:translate(-8px,-12px)}77%,87%{opacity:1;transform:translate(var(--walk),35px)}92%{opacity:0;transform:translate(var(--walk),35px)}}
+@keyframes depart{0%,40%,100%{transform:none}66%,89%{transform:translateX(440px);opacity:1}90%{opacity:0}91%{transform:none;opacity:0}}
+@keyframes lift{0%,44%,94%,100%{transform:none}53%,87%{transform:rotate(-9deg)}}
+@keyframes before{0%,30%,99%,100%{opacity:1}34%,95%{opacity:0}}
+@keyframes rush{0%,34%,59%,100%{opacity:0}39%,55%{opacity:1}}
+@keyframes after{0%,59%,95%,100%{opacity:0}64%,90%{opacity:1}}
+@keyframes reply{0%,57%,82%,100%{opacity:0}63%,77%{opacity:1}}
+@media print{*{animation:none!important}.flow{stroke-dasharray:none;opacity:0}.pulse{opacity:.4}.before,.after,.rush,.tap{display:none}.still{display:block}}</style>
+<rect x="0" y="0" width="900" height="560" rx="18" fill="#514e6b" /><g clip-path="url(#hall)"><defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#7169a0"/><stop offset=".58" stop-color="#f8a28d"/><stop offset="1" stop-color="#ffda99"/></linearGradient><linearGradient id="tiles" x2="0" y2="1"><stop stop-color="#b2a4ba"/><stop offset="1" stop-color="#625d83"/></linearGradient><clipPath id="hall"><rect width="900" height="560" rx="18"/></clipPath><clipPath id="track"><rect y="160" width="468" height="150"/></clipPath></defs><rect x="0" y="0" width="900" height="310" rx="0" fill="url(#dusk)" /><circle cx="809" cy="175" r="53" fill="#ffe2a7" /><rect x="0" y="263" width="45" height="36" rx="0" fill="#665b81" opacity=".58"/><rect x="5" y="270" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="16" y="270" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="27" y="270" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="46" y="226" width="45" height="73" rx="0" fill="#665b81" opacity=".58"/><rect x="51" y="233" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="62" y="233" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="73" y="233" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="92" y="189" width="45" height="110" rx="0" fill="#665b81" opacity=".58"/><rect x="97" y="196" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="108" y="196" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="119" y="196" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="138" y="231" width="45" height="68" rx="0" fill="#665b81" opacity=".58"/><rect x="143" y="238" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="154" y="238" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="165" y="238" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="184" y="194" width="45" height="105" rx="0" fill="#665b81" opacity=".58"/><rect x="189" y="201" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="200" y="201" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="211" y="201" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="230" y="236" width="45" height="63" rx="0" fill="#665b81" opacity=".58"/><rect x="235" y="243" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="246" y="243" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="257" y="243" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="276" y="199" width="45" height="100" rx="0" fill="#665b81" opacity=".58"/><rect x="281" y="206" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="292" y="206" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="303" y="206" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="322" y="241" width="45" height="58" rx="0" fill="#665b81" opacity=".58"/><rect x="327" y="248" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="338" y="248" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="349" y="248" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="368" y="204" width="45" height="95" rx="0" fill="#665b81" opacity=".58"/><rect x="373" y="211" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="384" y="211" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="395" y="211" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="414" y="246" width="45" height="53" rx="0" fill="#665b81" opacity=".58"/><rect x="419" y="253" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="430" y="253" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="441" y="253" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="460" y="209" width="45" height="90" rx="0" fill="#665b81" opacity=".58"/><rect x="465" y="216" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="476" y="216" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="487" y="216" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="506" y="251" width="45" height="48" rx="0" fill="#665b81" opacity=".58"/><rect x="511" y="258" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="522" y="258" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="533" y="258" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="552" y="214" width="45" height="85" rx="0" fill="#665b81" opacity=".58"/><rect x="557" y="221" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="568" y="221" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="579" y="221" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="598" y="256" width="45" height="43" rx="0" fill="#665b81" opacity=".58"/><rect x="603" y="263" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="614" y="263" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="625" y="263" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="644" y="219" width="45" height="80" rx="0" fill="#665b81" opacity=".58"/><rect x="649" y="226" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="660" y="226" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="671" y="226" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="690" y="261" width="45" height="38" rx="0" fill="#665b81" opacity=".58"/><rect x="695" y="268" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="706" y="268" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="717" y="268" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="736" y="224" width="45" height="75" rx="0" fill="#665b81" opacity=".58"/><rect x="741" y="231" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="752" y="231" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="763" y="231" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="782" y="187" width="45" height="112" rx="0" fill="#665b81" opacity=".58"/><rect x="787" y="194" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="798" y="194" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="809" y="194" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="828" y="229" width="45" height="70" rx="0" fill="#665b81" opacity=".58"/><rect x="833" y="236" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="844" y="236" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="855" y="236" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="874" y="192" width="45" height="107" rx="0" fill="#665b81" opacity=".58"/><rect x="879" y="199" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="890" y="199" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="901" y="199" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="920" y="234" width="45" height="65" rx="0" fill="#665b81" opacity=".58"/><rect x="925" y="241" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="936" y="241" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="947" y="241" width="5" height="8" rx="0" fill="#ffdb9c" /><rect x="0" y="300" width="900" height="84" rx="0" fill="#514e6b" /><path d="M0 358H900" stroke="#fae1c8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="42 28"/><g class="cab c0"><g transform="translate(537 319) scale(0.87)"><path d="M-48 7Q-47 -5 -31 -6L-17 -21Q-13 -24 -6 -24H15L31 -7Q49 -5 49 5V14H-48Z" stroke="#132d42" stroke-width="2" fill="#ffbc58" stroke-linecap="round" stroke-linejoin="round" /><path d="M-23 -7L-11 -19H-1V-7ZM5 -19H13L24 -7H5Z" stroke="#132d42" stroke-width="1.5" fill="#eaf7ff" stroke-linecap="round" stroke-linejoin="round" /><rect x="38" y="0" width="10" height="5" rx="2" fill="#ffffff" /><circle cx="-29" cy="14" r="10" fill="#132d42" stroke="white" stroke-width="2"/><circle cx="-29" cy="14" r="3" fill="#a3b7c7" /><circle cx="29" cy="14" r="10" fill="#132d42" stroke="white" stroke-width="2"/><circle cx="29" cy="14" r="3" fill="#a3b7c7" /></g></g><g class="cab c1"><g transform="translate(680 319) scale(0.87)"><path d="M-48 7Q-47 -5 -31 -6L-17 -21Q-13 -24 -6 -24H15L31 -7Q49 -5 49 5V14H-48Z" stroke="#132d42" stroke-width="2" fill="#62d5ce" stroke-linecap="round" stroke-linejoin="round" /><path d="M-23 -7L-11 -19H-1V-7ZM5 -19H13L24 -7H5Z" stroke="#132d42" stroke-width="1.5" fill="#eaf7ff" stroke-linecap="round" stroke-linejoin="round" /><rect x="38" y="0" width="10" height="5" rx="2" fill="#ffffff" /><circle cx="-29" cy="14" r="10" fill="#132d42" stroke="white" stroke-width="2"/><circle cx="-29" cy="14" r="3" fill="#a3b7c7" /><circle cx="29" cy="14" r="10" fill="#132d42" stroke="white" stroke-width="2"/><circle cx="29" cy="14" r="3" fill="#a3b7c7" /></g></g><g class="cab c2"><g transform="translate(823 319) scale(0.87)"><path d="M-48 7Q-47 -5 -31 -6L-17 -21Q-13 -24 -6 -24H15L31 -7Q49 -5 49 5V14H-48Z" stroke="#132d42" stroke-width="2" fill="#ffbc58" stroke-linecap="round" stroke-linejoin="round" /><path d="M-23 -7L-11 -19H-1V-7ZM5 -19H13L24 -7H5Z" stroke="#132d42" stroke-width="1.5" fill="#eaf7ff" stroke-linecap="round" stroke-linejoin="round" /><rect x="38" y="0" width="10" height="5" rx="2" fill="#ffffff" /><circle cx="-29" cy="14" r="10" fill="#132d42" stroke="white" stroke-width="2"/><circle cx="-29" cy="14" r="3" fill="#a3b7c7" /><circle cx="29" cy="14" r="10" fill="#132d42" stroke="white" stroke-width="2"/><circle cx="29" cy="14" r="3" fill="#a3b7c7" /></g></g><rect x="0" y="382" width="900" height="178" rx="0" fill="url(#tiles)" /><path d="M0 382H900" stroke="#413c55" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M-200 560L138.0 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M-40 560L214.8 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M120 560L291.6 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M280 560L368.4 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M440 560L445.2 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M600 560L522.0 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M760 560L598.8 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M920 560L675.6 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M1080 560L752.4 382" stroke="#dfbed5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".56"/><path d="M0 405H900" stroke="#dcc4d5" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 440H900" stroke="#dcc4d5" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 493H900" stroke="#dcc4d5" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g clip-path="url(#track)"><g class="train"><rect x="-100" y="195" width="555" height="102" rx="24" fill="#f9e5d7" /><rect x="-90" y="267" width="540" height="12" rx="0" fill="#d55347" /><rect x="0" y="293" width="423" height="9" rx="0" fill="#3e344f" /><rect x="18" y="210" width="58" height="40" rx="8" fill="#403c64" /><rect x="22" y="214" width="50" height="6" rx="3" fill="#fdbb85" /><rect x="88" y="210" width="58" height="40" rx="8" fill="#403c64" /><rect x="92" y="214" width="50" height="6" rx="3" fill="#fdbb85" /><rect x="158" y="210" width="58" height="40" rx="8" fill="#403c64" /><rect x="162" y="214" width="50" height="6" rx="3" fill="#fdbb85" /><rect x="355" y="210" width="58" height="40" rx="8" fill="#403c64" /><rect x="359" y="214" width="50" height="6" rx="3" fill="#fdbb85" /><rect x="231" y="205" width="106" height="89" rx="4" fill="#302b47" /><g class="door d0"><rect x="232" y="205" width="51" height="89" rx="0" fill="#ad565e" /><rect x="240" y="216" width="35" height="41" rx="6" fill="#ffe1a8" /></g><g class="door d1"><rect x="284" y="205" width="51" height="89" rx="0" fill="#ad565e" /><rect x="292" y="216" width="35" height="41" rx="6" fill="#ffe1a8" /></g></g></g><rect x="0" y="0" width="16" height="389" rx="0" fill="#292844" /><rect x="2" y="0" width="3" height="384" rx="0" fill="#5e5573" /><rect x="460" y="0" width="16" height="389" rx="0" fill="#292844" /><rect x="462" y="0" width="3" height="384" rx="0" fill="#5e5573" /><rect x="884" y="0" width="16" height="389" rx="0" fill="#292844" /><rect x="886" y="0" width="3" height="384" rx="0" fill="#5e5573" /><path d="M0 0H900V26H0Z" stroke="none" stroke-width="3" fill="#24233d" stroke-linecap="round" stroke-linejoin="round" /><path d="M24 24L98 102H390L455 24M476 24L550 102H818L890 24" stroke="#352f50" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 106H900" stroke="#302d48" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M71 24V59M369 24V59" stroke="#23253b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="42" y="54" width="352" height="85" rx="10" fill="#242540" stroke="#af95ae" stroke-width="3"/><circle cx="88" cy="96" r="24" fill="none" stroke="#ffca83" stroke-width="4"/><path d="M88 80.4V96l11.28 5.76" stroke="#ffca83" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><text x="134" y="108" fill="#ffffff" font-size="34" font-weight="700" text-anchor="start" >Arrivals</text><text x="367" y="108" fill="#ffc375" font-size="34" font-weight="700" text-anchor="end" >02</text><path d="M0 377H460V303H0Z" stroke="none" stroke-width="3" fill="#ad91a3" stroke-linecap="round" stroke-linejoin="round" /><rect x="0" y="302" width="460" height="7" rx="0" fill="#e7c4b0" /><rect x="282" y="313" width="32" height="51" rx="5" fill="#463d62" /><rect x="286" y="317" width="24" height="6" rx="3" fill="#87f4ce" /><rect x="355" y="313" width="32" height="51" rx="5" fill="#463d62" /><rect x="359" y="317" width="24" height="6" rx="3" fill="#87f4ce" /><rect x="405" y="313" width="32" height="51" rx="5" fill="#463d62" /><rect x="409" y="317" width="24" height="6" rx="3" fill="#87f4ce" /><g class="arrival a0"><g transform="translate(324 390) scale(1)"><path d="M-8 -25L-13 0M5 -25L16 0" stroke="#332d51" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-16" y="-61" width="31" height="42" rx="10" fill="#42b9af" /><circle cx="0" cy="-72" r="12" fill="#935745" /><path d="M-13 -72Q-14 -90 1 -87Q14 -86 13 -75Q0 -81 -13 -72" stroke="none" stroke-width="3" fill="#31253e" stroke-linecap="round" stroke-linejoin="round" /><path d="M-11 -49L-20 -28M11 -49L23 -34" stroke="#563b50" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-29" y="-33" width="15" height="25" rx="4" fill="#603653" /></g></g><g class="arrival a1"><g transform="translate(447 389) scale(1)"><path d="M-8 -25L-13 0M5 -25L16 0" stroke="#332d51" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-16" y="-61" width="31" height="42" rx="10" fill="#fc9362" /><circle cx="0" cy="-72" r="12" fill="#935745" /><path d="M-13 -72Q-14 -90 1 -87Q14 -86 13 -75Q0 -81 -13 -72" stroke="none" stroke-width="3" fill="#31253e" stroke-linecap="round" stroke-linejoin="round" /><path d="M-11 -49L-20 -28M11 -49L23 -34" stroke="#563b50" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-29" y="-33" width="15" height="25" rx="4" fill="#603653" /></g></g><g class="arrival a2"><g transform="translate(385 427) scale(1.23)"><path d="M-8 -25L-13 0M5 -25L16 0" stroke="#332d51" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-16" y="-61" width="31" height="42" rx="10" fill="#ffd477" /><circle cx="0" cy="-72" r="12" fill="#935745" /><path d="M-13 -72Q-14 -90 1 -87Q14 -86 13 -75Q0 -81 -13 -72" stroke="none" stroke-width="3" fill="#31253e" stroke-linecap="round" stroke-linejoin="round" /><path d="M-11 -49L-20 -28M11 -49L23 -34" stroke="#563b50" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-29" y="-33" width="15" height="25" rx="4" fill="#603653" /></g></g><g class="arrival a3"><g transform="translate(515 418) scale(1)"><path d="M-8 -25L-13 0M5 -25L16 0" stroke="#332d51" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-16" y="-61" width="31" height="42" rx="10" fill="#ada0ed" /><circle cx="0" cy="-72" r="12" fill="#935745" /><path d="M-13 -72Q-14 -90 1 -87Q14 -86 13 -75Q0 -81 -13 -72" stroke="none" stroke-width="3" fill="#31253e" stroke-linecap="round" stroke-linejoin="round" /><path d="M-11 -49L-20 -28M11 -49L23 -34" stroke="#563b50" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-29" y="-33" width="15" height="25" rx="4" fill="#603653" /></g></g><g class="arrival a4"><g transform="translate(580 401) scale(1)"><path d="M-8 -25L-13 0M5 -25L16 0" stroke="#332d51" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-16" y="-61" width="31" height="42" rx="10" fill="#eb7180" /><circle cx="0" cy="-72" r="12" fill="#935745" /><path d="M-13 -72Q-14 -90 1 -87Q14 -86 13 -75Q0 -81 -13 -72" stroke="none" stroke-width="3" fill="#31253e" stroke-linecap="round" stroke-linejoin="round" /><path d="M-11 -49L-20 -28M11 -49L23 -34" stroke="#563b50" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="-29" y="-33" width="15" height="25" rx="4" fill="#603653" /></g></g><ellipse cx="142" cy="525" rx="130" ry="14" fill="#292241" opacity=".48"/><path d="M62 437V392H90V437" stroke="#24213d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="40" y="426" width="72" height="88" rx="11" fill="#e88a37" stroke="#24213d" stroke-width="4"/><rect x="52" y="435" width="43" height="68" rx="6" fill="#ffa344" /><path d="M62 446V490M81 446V490" stroke="#bd5b30" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="53" cy="517" r="7" fill="#24213d" /><circle cx="100" cy="517" r="7" fill="#24213d" /><path d="M135 393L189 393 211 506H185L159 439 145 509H116Z" stroke="#24213d" stroke-width="4" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><path d="M118 503H145L157 516Q158 523 151 523H113ZM184 503H210L229 515Q230 523 221 523H185Z" stroke="#24213d" stroke-width="3" fill="#fff1db" stroke-linecap="round" stroke-linejoin="round" /><path d="M135 284Q101 287 99 252Q77 276 73 311Q93 327 116 309L138 298" stroke="#24213d" stroke-width="4" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><path d="M137 313L145 278 173 286 173 320Z" stroke="none" stroke-width="3" fill="#ffbb89" stroke-linecap="round" stroke-linejoin="round" /><path d="M123 258Q158 214 181 254L188 277 197 287 188 291Q187 319 159 308L126 288Z" stroke="#24213d" stroke-width="3" fill="#ffbb89" stroke-linecap="round" stroke-linejoin="round" /><path d="M123 303Q88 250 129 230Q168 208 188 256Q166 257 156 243Q152 263 129 268L135 297Z" stroke="#24213d" stroke-width="3" fill="#24213d" stroke-linecap="round" stroke-linejoin="round" /><circle cx="136" cy="279" r="9" fill="#ffbb89" /><circle cx="177" cy="276" r="3" fill="#24213d" /><path d="M175 296q6 4 11 0" stroke="#24213d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="137" cy="288" r="4" fill="#ffe377" /><path d="M133 308Q105 319 111 363L120 402Q157 421 201 403L182 329Q171 308 133 308" stroke="#24213d" stroke-width="4" fill="#fa8c3d" stroke-linecap="round" stroke-linejoin="round" /><path d="M131 331Q111 337 100 361L79 385" stroke="#24213d" stroke-width="23" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M131 331Q111 337 100 361L79 385" stroke="#ef7937" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="78" cy="389" r="10" fill="#ffbb89" /><path d="M126 310Q146 322 176 312L185 323Q156 341 128 327L96 344 84 332 120 319Z" stroke="#24213d" stroke-width="3" fill="#48c8b5" stroke-linecap="round" stroke-linejoin="round" /><g class="hand"><path d="M163 348L192 379 230 348" stroke="#24213d" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M163 348L192 379 230 348" stroke="#ffa555" stroke-width="19" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(241 327) scale(1)"><g transform="rotate(13)"><g transform="translate(0 0) scale(0.65)"><rect x="-30" y="-52" width="60" height="104" rx="11" fill="#132d42" stroke="#24213d" stroke-width="3"/><rect x="-24" y="-44" width="48" height="81" rx="6" fill="#eafbff" /><circle cx="0" cy="44" r="3" fill="#24213d" /><path d="M-16 16L-3 3 5 6 14 -15" stroke="#007666" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="14" cy="-15" r="5" fill="#b33b28" /></g></g></g><path d="M224 352l12 -16" stroke="#ffbb89" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="236" cy="334" r="6" fill="#ffbb89" /></g><g class="tap"><circle cx="243" cy="325" r="27" fill="none" stroke="#fff29d" stroke-width="3" class="pulse"/></g><g ><rect x="521" y="46" width="329" height="201" rx="20" fill="#24213d" stroke="#ffd8b6" stroke-width="3"/><text x="550" y="92" fill="#ffdeb8" font-size="28" font-weight="700" text-anchor="start" >Market fare</text><path d="M550 109H823" stroke="#625678" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /><g class="before"><text x="685" y="184" fill="#ffffff" font-size="54" font-weight="700" text-anchor="middle" >BDT 200</text></g><g class="after"><text x="685" y="184" fill="#ffe39d" font-size="54" font-weight="700" text-anchor="middle" >BDT 280</text></g><g class="rush"><text x="685" y="178" fill="#ffc16b" font-size="34" font-weight="700" text-anchor="middle" >More requests</text></g><g class="still"><text x="686" y="178" fill="#ffc16b" font-size="36" font-weight="700" text-anchor="middle" >BDT 200 → 280</text></g><g class="meter"><path d="M556 223H645L685 211H746L775 204H814" stroke="#63ebc6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip63ebc6)"/><path d="M556 223H645L685 211H746L775 204H814" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flow" /></g></g><g class="reply"><path d="M522 197C475 201 459 177 415 177H326Q257 177 243 271" stroke="#fff3a2" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tipfff3a2)"/><path d="M522 197C475 201 459 177 415 177H326Q257 177 243 271" stroke="#9f4628" stroke-width="3.0" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flow" /></g></g></svg>
+</div>
+        <div class="transport">
+          <button class="primary" id="play">Play</button
+          ><button id="back">Back</button><button id="next">Next</button
+          ><button id="restart">Replay</button>
+          <select aria-label="Story speed" id="speed">
+            <option value=".5">0.5x</option>
+            <option selected value="1">1x</option>
+            <option value="2">2x</option>
+          </select>
+          <output id="storyTime">0.0 s</output
+          ><input
+            type="range"
+            aria-label="Story position"
+            id="seek"
+            min="0"
+            max="10.4"
+            step=".01"
+            value="0"
+          />
+        </div>
+        <div id="beat" role="status" class="drawer"></div>
+      </article>
+      <aside>
+        <div class="tag">Illustrated journey</div>
+        <h2>Why did Mina’s fare change?</h2>
+        <p>
+          The road home stays the same. Watch the station exit as the next train
+          arrives.
+        </p>
+        <ol class="storySteps" id="chapters"></ol>
+        <small
+          >These are estimates before booking. The live station runs
+          separately.</small
+        >
+      </aside>
+    </section>
+    <section hidden id="boundary">
+      <article>
+        <div class="board">
+          <div class="heading">
+            <strong>Station entrance</strong><small>Calculated example</small>
+          </div>
+          <svg
+            viewBox="0 0 620 323"
+            id="district"
+            role="img"
+            aria-label="Station and east cell split by a street"
+          >
+            <defs>
+              <g id="taxi">
+                <path
+                  d="M-25 8V-2L-16 -5 -10 -15H10L17 -5 25 -1V8Z"
+                  fill="currentColor"
+                />
+                <path d="M-11 -6L-7 -12H7L11 -6Z" fill="var(--bg)" />
+                <circle cx="-15" cy="9" r="5" fill="var(--fg)" />
+                <circle cx="15" cy="9" r="5" fill="var(--fg)" />
+              </g>
+            </defs>
+            <rect
+              id="place"
+              class="selected"
+              x="3"
+              y="16"
+              width="282"
+              height="297"
+              rx="15"
+            />
+            <path class="road" d="M291 16H329V314H291Z" />
+            <path
+              d="M310 22V306"
+              stroke="var(--dim)"
+              stroke-width="3"
+              stroke-dasharray="11 10"
+            />
+            <g text-anchor="middle">
+              <text x="146" y="57">West</text>
+              <text x="474" y="57">East</text>
+              <text class="big" x="146" y="114" id="wt" />
+              <text class="big" x="474" y="114" id="et" />
+              <text x="146" y="154" id="wd" />
+              <text x="474" y="154" id="ed" />
+              <g id="taxiRow" color="var(--amber)"></g>
+              <text x="146" y="294" id="wm" />
+              <text x="474" y="294" id="em" />
+            </g>
+            <g id="crossFlow"></g>
+          </svg>
+          <div class="row">
+            <button id="west" aria-pressed="true">Stand west</button
+            ><button id="east" aria-pressed="false">Cross east</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Selected side</th>
+                <th>Own</th>
+                <th>Neighbor</th>
+                <th>Weighted</th>
+              </tr>
+            </thead>
+            <tbody id="math"></tbody>
+          </table>
+        </div>
+        <div class="drawer" id="why" role="status"></div>
+      </article>
+      <aside>
+        <div class="tag">Two streets</div>
+        <h2>Walk across the fare boundary</h2>
+        <p>
+          Move the same 15 requests across the street. Four cars wait west and
+          two wait east.
+        </p>
+        <label
+          >Requests moved east <output id="moved">0</output
+          ><input id="shift" type="range" min="0" max="15" value="0"
+        /></label>
+        <label
+          >Neighbor weight <output id="weightN">0.50</output
+          ><input
+            id="weight"
+            type="range"
+            min="0"
+            max="1"
+            step=".05"
+            value=".5"
+        /></label>
+        <label
+          >Update fraction <output id="alphaN">0.30</output
+          ><input
+            id="alpha"
+            type="range"
+            min=".05"
+            max="1"
+            step=".05"
+            value=".3"
+        /></label>
+        <div class="controls">
+          <button id="advance" class="primary">Next update</button
+          ><button id="localOnly">Local only</button
+          ><button id="resetMap">Reset</button>
+        </div>
+        <p id="gap"></p>
+      </aside>
+    </section>
+
+    <section hidden id="simulation">
+      <article>
+        <div class="board">
+          <div class="heading">
+            <strong>500 requests</strong
+            ><output id="time">00:00 / 30:00</output>
+          </div>
+          <svg
+            id="lanes"
+            viewBox="0 0 660 280"
+            role="img"
+            aria-label="Simulated driver positions for both pricing policies"
+          ></svg>
+          <div class="row">
+            <small class="hot">Empty pickup</small
+            ><small class="ok">Passenger</small><small class="cold">Idle</small>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>At this moment</th>
+                <th>Flat</th>
+                <th>Surge</th>
+              </tr>
+            </thead>
+            <tbody id="moment"></tbody>
+          </table>
+        </div>
+        <div class="transport">
+          <button class="primary" id="run">Run comparison</button
+          ><button id="prevTick">Back</button><button id="nextTick">Next</button
+          ><button id="zero">Reset time</button
+          ><select id="pace" aria-label="Simulated seconds per second">
+            <option value="15">15x</option>
+            <option value="60" selected>60x</option>
+            <option value="120">120x</option>
+          </select>
+          <input
+            id="scrub"
+            type="range"
+            aria-label="Simulated time"
+            min="0"
+            max="1795"
+            step="5"
+            value="0"
+          />
+        </div>
+        <div class="drawer" role="status" id="notice"></div>
+      </article>
+      <aside>
+        <div class="tag">Server simulation · Seed 27</div>
+        <h2>Who gets a ride?</h2>
+        <label
+          >Price cap <output id="capN">3.0x</output
+          ><input id="cap" type="range" min="1" max="3" value="3" step=".1"
+        /></label>
+        <label
+          >Window
+          <select id="window">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds</option>
+            <option value="120">120 seconds</option>
+          </select></label
+        >
+        <label
+          >Update fraction <output id="smoothN">0.30</output
+          ><input
+            id="smooth"
+            type="range"
+            min=".05"
+            max="1"
+            step=".05"
+            value=".3"
+        /></label>
+        <label
+          >Neighbor weight <output id="neighborN">0.50</output
+          ><input
+            id="neighbor"
+            type="range"
+            min="0"
+            max="1"
+            step=".05"
+            value=".5"
+        /></label>
+        <label>Everyone accepts <input type="checkbox" id="pay" /></label>
+        <div class="controls">
+          <button id="defaults">Restore defaults</button>
+        </div>
+        <div id="result">
+          <p>
+            Run both policies on the same 60 drivers. You can pause and inspect
+            any five-second sample.
+          </p>
+        </div>
+      </aside>
+    </section>
+    <section id="live" hidden>
+      <article>
+        <div class="board">
+          <div class="heading">
+            <strong id="state">Station observation</strong
+            ><small id="gen">No reading yet</small>
+          </div>
+          <svg
+            id="network"
+            viewBox="0 0 640 238"
+            role="img"
+            aria-label="Driver and request records feed the worker. The API reads the published Redis price."
+          >
+            <defs>
+              <g id="store">
+                <path
+                  d="M-37 -27V27A37 13 0 0 0 37 27V-27"
+                  fill="var(--btn)"
+                  stroke="currentColor"
+                  stroke-width="4"
+                />
+                <ellipse
+                  cy="-27"
+                  rx="37"
+                  ry="13"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  fill="var(--btn)"
+                />
+                <path
+                  d="M-37 -9a37 13 0 0 0 74 0M-37 9a37 13 0 0 0 74 0"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  fill="none"
+                />
+              </g>
+              <path id="route" d="M99 86H188M261 86H354M435 86H540" />
+            </defs>
+            <use href="#route" stroke="var(--edge)" stroke-width="5" />
+            <g id="spark"></g>
+            <g color="var(--amber)" transform="translate(60 85) scale(1.3)">
+              <use href="#taxi" />
+            </g>
+            <g
+              transform="translate(225 86)"
+              stroke="var(--blue)"
+              fill="none"
+              stroke-width="4"
+            >
+              <path
+                d="M-19 -46v92M0 -46v92M19 -46v92M-46 -19h92M-46 0h92M-46 19h92"
+              />
+              <rect
+                x="-33"
+                y="-33"
+                width="66"
+                height="66"
+                rx="8"
+                fill="var(--panel)"
+              />
+              <rect x="-16" y="-16" width="32" height="32" rx="3" />
+            </g>
+            <use href="#store" x="395" y="86" color="var(--green)" />
+            <g
+              transform="translate(574 86)"
+              stroke="var(--fg)"
+              stroke-width="4"
+              fill="none"
+            >
+              <rect x="-24" y="-41" width="48" height="82" rx="7" />
+              <path d="M-6 31H6M-14 8L-4 -5 4 1 14 -15" />
+            </g>
+            <g text-anchor="middle">
+              <text x="60" y="166">Fleet</text>
+              <text x="225" y="166">Worker</text>
+              <text x="395" y="166">Redis</text>
+              <text x="574" y="166">Price</text>
+              <text id="observation" x="320" y="218"></text>
+            </g>
+          </svg>
+          <table>
+            <thead>
+              <tr>
+                <th>Live heatmap</th>
+                <th>West</th>
+                <th>East</th>
+              </tr>
+            </thead>
+            <tbody id="heat"></tbody>
+          </table>
+        </div>
+        <div id="liveMessage" class="drawer" role="status"></div>
+        <h3>Mina’s saved fare</h3>
+        <div class="row">
+          <button id="issue">Get quote</button
+          ><button id="verify" disabled>Verify saved quote</button>
+        </div>
+        <div id="receipt">Station to market · BDT 200 base</div>
+      </article>
+      <aside>
+        <div class="tag">Express and Redis</div>
+        <h2>Change the live station</h2>
+        <p>
+          These controls share the station with your terminal. Driver reports
+          continue while pricing is paused.
+        </p>
+        <label
+          >Pickup
+          <select id="side">
+            <option value="0_-1">West</option>
+            <option value="0_0">East</option>
+          </select></label
+        >
+        <div class="controls">
+          <button id="read" class="primary">Read price</button
+          ><button id="send">Send 15 requests</button>
+        </div>
+        <hr />
+        <div class="controls">
+          <button id="busy">All busy</button
+          ><button id="available">Cars available</button>
+        </div>
+        <div class="controls">
+          <button id="pause">Pause updates</button
+          ><button id="resume">Resume updates</button>
+        </div>
+        <p id="status">
+          Pause for 16 seconds to see a stale observation. Resume to publish a
+          fresh price.
+        </p>
+        <div id="timeline" hidden><div></div></div>
+        <button id="restore">Restore service</button>
+        <p>
+          <small
+            >Restore resumes pricing and makes cars available. Requests still
+            age out after sixty seconds.</small
+          >
+        </p>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      text = (id, v) => ($(id).textContent = v),
+      click = (id, fn) => ($(id).onclick = fn),
+      value = (id) => Number($(id).value),
+      fmt = (n) => +n.toFixed(4),
+      mult = (n) => fmt(n) + "x";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function message(id, str, bad = false) {
+      text(id, str);
+      $(id).classList.toggle("err", bad);
+    }
+    function rows(id, data) {
+      $(id).innerHTML = data
+        .map(
+          ([name, ...args]) =>
+            "<tr><th>" +
+            name +
+            "</th>" +
+            args.map((x) => "<td>" + x + "</td>").join("") +
+            "</tr>",
+        )
+        .join("");
+    }
+    click("theme", () =>
+      text(
+        "theme",
+        document.documentElement.classList.toggle("light")
+          ? "Night mode"
+          : "Daylight",
+      ),
+    );
+    async function api(url, body) {
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+        ...(body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {}),
+      });
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || "Request failed");
+      return data;
+    }
+    const marks = [0, 3.45, 5.3, 6.45, 8.8],
+      titles = [
+        "Check the fare",
+        "The train arrives",
+        "Requests rise",
+        "Cars leave",
+        "Check again",
+      ];
+    const beats = [
+      "Mina sees BDT 200 for the journey to the market.",
+      "Another train brings more passengers to the gates.",
+      "More passengers ask for the same pool of cars.",
+      "Nearby cars head out. Mina asks for a fresh estimate.",
+      "The new estimate is BDT 280. Mina has yet to accept a quote.",
+    ];
+    let anim = $("scene").getAnimations({ subtree: true });
+    anim.forEach((a) => a.pause());
+    let clock = 0,
+      playing = false,
+      previous = 0,
+      sceneStep = -1;
+    function pose(t, announce = true) {
+      clock = Math.min(10.4, Math.max(0, t));
+      $("seek").value = clock;
+      text("storyTime", clock.toFixed(1) + " s");
+      const index = marks.findLastIndex((m) => m <= clock);
+      anim.forEach((a) => (a.currentTime = (reduced.matches ? marks[index] : clock) * 1000));
+      if (sceneStep !== index || !$("beat").textContent) {
+        sceneStep = index;
+        Array.from($("chapters").children).forEach((li, i) =>
+          li.firstChild.classList.toggle("active", index === i),
+        );
+        if (announce) text("beat", beats[index]);
+      }
+    }
+    marks.forEach((mark, i) => {
+      const li = document.createElement("li"),
+        btn = document.createElement("button");
+      btn.innerHTML = "<b>0" + (i + 1) + "</b>" + titles[i];
+      btn.onclick = () => {
+        pauseStory();
+        pose(mark);
+      };
+      li.append(btn);
+      $("chapters").append(li);
+    });
+    function pauseStory() {
+      playing = false;
+      text("play", "Play");
+    }
+    function startStory() {
+      if (clock >= 10.4) pose(0);
+      playing = true;
+      previous = performance.now();
+      text("play", "Pause");
+    }
+    click("play", () => (playing ? pauseStory() : startStory()));
+    click("restart", () => {
+      pose(0);
+      startStory();
+    });
+    click("back", () => {
+      pauseStory();
+      pose(marks[Math.max(0, sceneStep - 1)]);
+    });
+    click("next", () => {
+      pauseStory();
+      pose(marks[Math.min(4, sceneStep + 1)]);
+    });
+    $("seek").oninput = () => {
+      pauseStory();
+      pose(value("seek"));
+    };
+    pose(0, false);
+    let east = false,
+      prices = [1, 1],
+      ticks = 0;
+    function boundary(step = false, explain = true) {
+      const w = value("weight"),
+        a = value("alpha"),
+        n = value("shift"),
+        d = [15 - n, n],
+        s = [4, 2],
+        j = +east,
+        k = 1 - j;
+      const targets = d.map((v, i) =>
+        Math.min(
+          3,
+          1 + 0.5 * Math.max(0, (v + w * d[1 - i]) / (s[i] + w * s[1 - i]) - 1),
+        ),
+      );
+      if (step) {
+        ticks++;
+        prices = prices.map((v, i) => v + a * (targets[i] - v));
+      }
+      text("moved", n);
+      text("weightN", w.toFixed(2));
+      text("alphaN", a.toFixed(2));
+      ["w", "e"].forEach((x, i) => {
+        text(x + "d", d[i] + " requests");
+        text(x + "m", "Price " + prices[i].toFixed(2) + "x");
+        text(x + "t", mult(targets[i]));
+      });
+      $("place").setAttribute("x", east ? 335 : 3);
+      $("east").setAttribute("aria-pressed", east);
+      $("west").setAttribute("aria-pressed", !east);
+      rows("math", [
+        ["Requests", d[j], d[k] + " × " + w, fmt(d[j] + d[k] * w)],
+        ["Free cars", s[j], s[k] + " × " + w, fmt(s[j] + s[k] * w)],
+      ]);
+      text(
+        "gap",
+        "Target gap · BDT " +
+          (200 * Math.abs(targets[0] - targets[1])).toFixed(2) +
+          " on a BDT 200 fare",
+      );
+      if (explain) {
+        $("crossFlow").innerHTML =
+          '<path class="flowing" d="' +
+          (east ? "M184 169H435" : "M435 169H184") +
+          '"/>';
+        clearTimeout(boundary.timer);
+        boundary.timer = setTimeout(
+          () => $("crossFlow").replaceChildren(),
+          1750,
+        );
+        text(
+          "why",
+          (east ? "East" : "West") +
+            " target " +
+            mult(targets[j]) +
+            ". Update " +
+            ticks +
+            " gives " +
+            prices[j].toFixed(2) +
+            "x. " +
+            (step
+              ? "The price closed " +
+                Math.round(a * 100) +
+                "% of the remaining gap."
+              : "Select Next update to move the price toward its target."),
+        );
+      }
+    }
+    $("taxiRow").innerHTML = [47, 111, 175, 239, 437, 506]
+      .map((x) => '<use href="#taxi" x="' + x + '" y="219"/>')
+      .join("");
+    for (const id of ["shift", "weight", "alpha"])
+      $(id).oninput = () => boundary();
+    click("east", () => {
+      east = true;
+      boundary();
+    });
+    click("west", () => {
+      east = false;
+      boundary();
+    });
+    click("advance", () => boundary(true));
+    click("localOnly", () => {
+      $("weight").value = 0;
+      boundary();
+    });
+    click("resetMap", () => {
+      east = false;
+      prices = [1, 1];
+      ticks = 0;
+      $("weight").value = 0.5;
+      $("alpha").value = 0.3;
+      $("shift").value = 0;
+      boundary();
+    });
+    boundary(false, false);
+
+    let pair = null,
+      running = false,
+      position = 0,
+      then = 0,
+      revision = 0,
+      lastTick = -1;
+    const keys = ["off", "on"],
+      options = ["cap", "smooth", "neighbor", "window", "pay"];
+    const formatTime = (t) =>
+      [Math.floor(t / 60), Math.floor(t % 60)]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":");
+    function laneBase() {
+      $("lanes").innerHTML = keys
+        .map(
+          (key, j) =>
+            '<g transform="translate(0 ' +
+            j * 140 +
+            ')"><text x="8" y="26">' +
+            (j ? "Surge" : "Flat") +
+            '</text><text x="625" y="26" text-anchor="end" id="' +
+            key +
+            'price"></text><rect x="10" y="38" width="635" height="89" rx="9" fill="var(--bg)"/><path d="M20 82H638" stroke="var(--edge)" stroke-width="2" stroke-dasharray="9 9"/><path d="M252 39V127M404 39V127" stroke="var(--dim)" stroke-dasharray="3 6"/><g id="' +
+            key +
+            'cars"></g></g>',
+        )
+        .join("");
+    }
+    laneBase();
+    function frame(t) {
+      position = Math.min(1795, Math.max(0, t));
+      $("scrub").value = position;
+      const index = Math.floor(position / 5);
+      if (!pair) return;
+      if (index === lastTick) return;
+      if (index !== lastTick) {
+        lastTick = index;
+        const moments = keys.map((key) => pair[key].timeline[index]);
+        text("time", formatTime(index * 5) + " / 30:00");
+        rows("moment", [
+          ["Occupied", ...moments.map((m) => 60 - m.idle)],
+          ["Waiting", ...moments.map((m) => m.waiting)],
+          ["West requests", ...moments.map((m) => m.observations[0].demand)],
+          ["East price", ...moments.map((m) => m.east.toFixed(2) + "x")],
+        ]);
+        keys.forEach((key, i) =>
+          text(key + "price", "West " + moments[i].station.toFixed(2) + "x"),
+        );
+      }
+      const now = index * 5;
+      for (const key of keys) {
+        const cars = Array.from({ length: 60 }, (_, i) => [i % 5, "blue"]);
+        for (const r of pair[key].trips) {
+          if (r.start >= now) break;
+          const leg = now < r.pickup,
+            at = leg ? r.start : r.pickup,
+            end = leg ? r.pickup : r.finish,
+            from = leg ? r.from : r.origin,
+            to = leg ? r.origin : r.destination;
+          cars[r.driver] =
+            now >= r.finish
+              ? [r.destination, "blue"]
+              : [
+                  from + ((to - from) * (now - at)) / (end - at),
+                  leg ? "amber" : "green",
+                ];
+        }
+        const spots = [];
+        $(key + "cars").innerHTML = cars
+          .map(([x, c]) => {
+            const px = 252 + x * 38;
+            let rank = 0;
+            while (
+              spots.some((o) => o.rank === rank && Math.abs(o.px - px) < 13)
+            )
+              rank++;
+            spots.push({ rank, px });
+            return (
+              '<g transform="translate(' +
+              (px + Math.floor(rank / 8) * 13) +
+              " " +
+              (82 + [0, -11, 11, -22, 22, -33, 33, 42][rank % 8]) +
+              ')"><path d="M-6 3V-1L-3 -4H3L5 -1H6V3Z" fill="var(--' +
+              c +
+              ')"/><path d="M-3 0L-2 -2H2L3 0Z" fill="var(--bg)"/></g>'
+            );
+          })
+          .join("");
+      }
+    }
+    function stopReplay() {
+      running = false;
+      text("run", pair ? "Play" : "Run comparison");
+    }
+    function jump(t) {
+      stopReplay();
+      frame(t);
+      if (pair)
+        text(
+          "notice",
+          "Both clocks show " +
+            formatTime(lastTick * 5) +
+            ". The totals cover the full half hour.",
+        );
+    }
+    function resetReplay() {
+      revision++;
+      pair = null;
+      stopReplay();
+      lastTick = -1;
+      position = 0;
+      laneBase();
+      $("run").disabled = false;
+      for (const k of ["prevTick", "nextTick", "zero", "scrub"])
+        $(k).disabled = true;
+      text("capN", value("cap").toFixed(1) + "x");
+      text("smoothN", value("smooth").toFixed(2));
+      text("neighborN", value("neighbor").toFixed(2));
+      text("time", "00:00 / 30:00");
+      $("scrub").value = 0;
+      text("moment", "");
+      text("notice", "");
+      $("result").innerHTML =
+        "<p>Run both policies on the same 60 drivers. Pause at any five-second sample.</p>";
+    }
+    options.forEach((id) => ($(id).oninput = resetReplay));
+    click("defaults", () => {
+      options.forEach((id, i) => {
+        if (i === 4) $(id).checked = false;
+        else $(id).value = [3, 0.3, 0.5, 60][i];
+      });
+      resetReplay();
+    });
+    resetReplay();
+    click("run", async () => {
+      if (running) {
+        stopReplay();
+        return;
+      }
+      if (!pair) {
+        const rev = ++revision;
+        $("run").disabled = true;
+        message("notice", "Calculating both runs on the server…");
+        try {
+          const data = await api("/replay", {
+            cap: value("cap"),
+            alpha: value("smooth"),
+            neighborWeight: value("neighbor"),
+            windowSeconds: value("window"),
+            unlimited: $("pay").checked,
+          });
+          if (rev !== revision) return;
+          if (!data.on.trips)
+            throw Error(
+              "Update marketplaceSimulator.js and restart the server",
+            );
+          pair = data;
+          $("result").innerHTML =
+            '<h3>Half-hour totals</h3><table><thead><tr><th>Outcome</th><th>Flat</th><th>Surge</th></tr></thead><tbody id="totals"></tbody></table>';
+          rows(
+            "totals",
+            [
+              ["Completed", "completed"],
+              ["In progress", "inProgress"],
+              ["Timed out", "timedOut"],
+              ["Priced out", "pricedOut"],
+              ["Pickup p50, s", "pickupP50"],
+              ["Pickup p95, s", "pickupP95"],
+              ["Empty min", "emptyMinutes"],
+            ].map(([l, k]) => [
+              l,
+              ...keys.map((id) => +data[id].summary[k].toFixed(1)),
+            ]),
+          );
+          for (const k of ["prevTick", "nextTick", "zero", "scrub"])
+            $(k).disabled = false;
+          message(
+            "notice",
+            "Each mark follows one car. The dotted crossings mark west and east. Try a lower cap and compare departures.",
+          );
+        } catch (e) {
+          if (rev === revision) {
+            pair = null;
+            message(
+              "notice",
+              e.message + ". Check the server and run again.",
+              true,
+            );
+          }
+          return;
+        } finally {
+          if (rev === revision) $("run").disabled = false;
+        }
+      }
+      if (position >= 1795) position = 0;
+      frame(position);
+      running = true;
+      then = performance.now();
+      text("run", "Pause");
+    });
+    click("prevTick", () => jump((lastTick - 1) * 5));
+    click("nextTick", () => jump((lastTick + 1) * 5));
+    click("zero", () => jump(0));
+    $("scrub").oninput = () => jump(value("scrub"));
+    function animate(now) {
+      if (playing) {
+        pose(clock + (Math.max(0, now - previous) * value("speed")) / 1000);
+        previous = now;
+        if (clock >= 10.4) pauseStory();
+      }
+      if (running && now - then >= 40) {
+        frame(position + ((now - then) * value("pace")) / 1000);
+        then = now;
+        if (position >= 1795) {
+          stopReplay();
+          text(
+            "notice",
+            "Last sample at 29:55. The totals include the final five seconds. Compare completed trips with the number priced out.",
+          );
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    let saved = null,
+      locked = false,
+      timer;
+    const selected = () => $("side").value,
+      uid = () => Date.now() + "-" + Math.random().toString(36).slice(2);
+    const controls = [
+      "read",
+      "send",
+      "busy",
+      "available",
+      "pause",
+      "resume",
+      "restore",
+      "issue",
+      "verify",
+      "side",
+    ];
+    function lock(flag) {
+      locked = flag;
+      controls.forEach(
+        (id) => ($(id).disabled = flag || (id === "verify" && !saved)),
+      );
+    }
+    function liveNote(v, bad = false) {
+      message("liveMessage", v, bad);
+    }
+    let flash;
+    function signal(color) {
+      clearTimeout(flash);
+      $("spark").innerHTML =
+        '<use href="#route" class="flowing" color="var(--' + color + ')"/>';
+      flash = setTimeout(() => $("spark").replaceChildren(), 1750);
+    }
+    async function read(note = "") {
+      const id = selected(),
+        coords = id === "0_-1" ? "90.42999" : "90.43001";
+      const [p, h] = await Promise.all([
+        api("/surge/quote?city=dhaka&lat=23.7321&lon=" + coords),
+        api("/surge/heatmap"),
+      ]);
+      const bad = p.status === "degraded";
+      text(
+        "state",
+        (id === "0_-1" ? "West" : "East") +
+          " · " +
+          p.multiplier.toFixed(2) +
+          "x",
+      );
+      text("gen", p.generation ? "Price #" + p.generation : "Fallback");
+      text("observation", p.status + " · available " + String(p.available));
+      if (h.cells) {
+        const cells = ["0_-1", "0_0"].map((i) => h.cells[i]),
+          own = cells.map((c) => c.rows.find((r) => r.weight === 1));
+        rows("heat", [
+          ["Generation", h.generation, h.generation],
+          ["Free cars", ...own.map((c) => c.current)],
+          ["Requests", ...own.map((c) => c.demand)],
+          ["Weighted supply", ...cells.map((c) => fmt(c.supply))],
+          ["Target", ...cells.map((c) => mult(c.target))],
+          ["Price", ...cells.map((c) => c.multiplier.toFixed(2) + "x")],
+        ]);
+      } else text("heat", "");
+      signal(bad ? "bad" : p.available ? "green" : "amber");
+      liveNote(
+        note +
+          (bad
+            ? p.reason + " · The fallback cannot confirm availability."
+            : p.available
+              ? "A fresh observation supports a price."
+              : "All observed cars are busy. No fare can be issued.") +
+          (!h.cells ? " Heatmap unavailable." : ""),
+        bad,
+      );
+    }
+    function countdown(seconds, nameOfAction) {
+      clearInterval(timer);
+      $("timeline").hidden = false;
+      const finish = Date.now() + seconds * 1000;
+      function tick() {
+        const remaining = Math.max(0, finish - Date.now());
+        $("timeline").firstElementChild.style.width =
+          100 - remaining / (seconds * 10) + "%";
+        text(
+          "status",
+          (nameOfAction === "pause" ? "Updates paused. " : "") +
+            "Next price check in " +
+            Math.ceil(remaining / 1000) +
+            " seconds.",
+        );
+        if (!remaining && !locked) {
+          clearInterval(timer);
+          $("timeline").hidden = true;
+          text(
+            "status",
+            nameOfAction === "pause"
+              ? "Updates paused. Select Resume updates to recover."
+              : "Use Read price to check another update.",
+          );
+          action("read");
+        }
+      }
+      tick();
+      timer = setInterval(tick, 250);
+    }
+    async function action(name) {
+      if (locked) return;
+      lock(true);
+      try {
+        if (name === "read") {
+          await read();
+          return;
+        }
+        if (name === "issue" || name === "verify") {
+          const verify = name === "verify";
+          const q = await api(
+            verify ? "/quotes/verify" : "/quotes",
+            verify
+              ? saved
+              : {
+                  requestId: uid(),
+                  riderId: "mina",
+                  pickup: { city: "dhaka", lat: 23.7321, lon: 90.4263 },
+                  destination: "market",
+                },
+          );
+          if (!q.quoteId) {
+            liveNote(
+              "No new quote. " + q.status + ". Restore availability and retry.",
+              true,
+            );
+            return;
+          }
+          saved = q;
+          text(
+            "receipt",
+            (verify ? "Verified" : "Saved") +
+              " · BDT " +
+              (q.amountMinor / 100).toFixed(2) +
+              " · " +
+              q.multiplier +
+              "x · " +
+              q.quoteId,
+          );
+          liveNote(
+            "Mina’s west pickup keeps this amount until " +
+              new Date(q.expiresAt).toLocaleTimeString() +
+              ". A later market update cannot change it.",
+          );
+          signal("green");
+          return;
+        }
+        if (name === "send") {
+          const run = uid();
+          let accepted = 0;
+          for (let i = 0; i < 15; i++) {
+            const r = await api("/surge/demand", {
+              city: "dhaka",
+              cellId: selected(),
+              requestId: run + "-" + i,
+            });
+            if (r.decision === "accepted") accepted++;
+            liveNote(accepted + " of 15 accepted.");
+          }
+          liveNote(
+            accepted +
+              " accepted. The next publication includes new requests if the worker is running.",
+          );
+          signal("blue");
+          countdown(7);
+          return;
+        }
+        for (const event of name === "restore"
+          ? ["available", "resume"]
+          : [name]) {
+          const response = await api("/experiment", { action: event });
+          text(
+            "status",
+            response.paused ? "Updates paused" : "Updates running",
+          );
+        }
+        signal(name === "pause" || name === "busy" ? "amber" : "green");
+        liveNote(
+          {
+            pause:
+              "Publication paused. Existing observations expire at 15 seconds. Resume after the check.",
+            busy: "All drivers now report busy.",
+            available: "Drivers are reporting availability.",
+            resume: "Publication resumed. Check the next observation.",
+            restore: "Cars are available and publication has resumed.",
+          }[name],
+        );
+        countdown(name === "pause" ? 16 : 7, name);
+      } catch (e) {
+        if (name === "verify" && e.message.includes("expired")) {
+          saved = null;
+          text("receipt", "Expired. Request a new quote.");
+        }
+        if (name === "read") {
+          text("state", "Reading failed");
+          text("heat", "");
+          text("gen", "No current data");
+          text("observation", "");
+        }
+        liveNote(e.message + ". Check the service and retry.", true);
+        signal("bad");
+      } finally {
+        lock(false);
+      }
+    }
+    controls.slice(0, -1).forEach((k) => click(k, () => action(k)));
+    $("side").onchange = () => action("read");
+    function page() {
+      const links = [...document.querySelectorAll("nav a")],
+        id =
+          links.find((a) => a.hash === location.hash)?.hash.slice(1) || "story";
+      pauseStory();
+      stopReplay();
+      links.forEach((a) => {
+        const active = a.hash === "#" + id;
+        $(a.hash.slice(1)).hidden = !active;
+        if (active) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      if (id === "story") {
+        anim = $("scene").getAnimations({ subtree: true });
+        anim.forEach((a) => a.pause());
+        pose(clock, false);
+      }
+      if (id !== "simulation" && !pair) {
+        revision++;
+        $("run").disabled = false;
+        text("notice", "");
+      }
+      scrollTo(0, 0);
+    }
+    addEventListener("hashchange", page);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        pauseStory();
+        stopReplay();
+      }
+    });
+    page();
+  </script>
+</html>
