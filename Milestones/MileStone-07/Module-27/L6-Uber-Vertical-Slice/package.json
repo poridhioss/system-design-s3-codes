@@ -1,0 +1,5 @@
+{
+  "name":"uber-vertical-slice","private":true,"type":"module",
+  "scripts":{"start":"node server.js","test":"node --test test_uber_vertical_slice.js","benchmark":"node benchmark_vertical_slice.js"},
+  "dependencies":{"express":"4.22.3","ioredis":"5.11.1","pg":"8.23.1"}
+}
