@@ -19,3 +19,4 @@ Refer to the step-by-step lab guides on the Poridhi platform for execution instr
 | M27-L3 | [Road-Network ETA and Live Traffic Caching Service](L3-Road-Graph-ETA/) | Set `REDIS_URL`. Run `npm install`, `npm test` and `npm start`. Open port `3001` for the explorer. |
 | M27-L4 | [Dynamic Surge Pricing & Marketplace Equilibrium](L4-Dynamic-Surge-Pricing/) | Set `REDIS_URL`. Run `npm install`, `npm test` and `npm start`. Open port `3001` for the explorer. |
 | M27-L5 | [Contention-Safe Matching & Dispatch Engine](L5-Contention-Safe-Matching/) | Set `REDIS_URL`. Run `npm install`, `npm test` and `npm start`. Open port `3001` for the explorer. Run `npm run loadtest` to compare reservation methods. |
+| M27-L6 | [Capstone POC: End-to-End Uber Vertical Slice](L6-Uber-Vertical-Slice/) | Set `REDIS_URL` and `DATABASE_URL`. Run `npm install`, `npm test` and `npm start`. Open port `3001` for the explorer. Run `npm run benchmark` to compare fixed and scheduled arrivals. |
