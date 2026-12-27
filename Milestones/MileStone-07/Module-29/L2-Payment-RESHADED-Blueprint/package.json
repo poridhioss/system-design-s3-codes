@@ -1,0 +1,13 @@
+{
+  "name": "payment-capacity-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_payment_capacity.js",
+    "benchmark": "node benchmark.js"
+  },
+  "dependencies": {"express": "5.3.0"}
+}

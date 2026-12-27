@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabtoli Ticket Office · Payment lab</title>
+<link rel="stylesheet" href="office.css">
+</head>
+<body>
+<header><div class="wrap row">
+<strong class="logo"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><rect x="4" y="1" width="28" height="27" rx="7" fill="currentColor"/><path d="M8 9h20v10H8zM13 4h10v2H13z" fill="var(--paper)"/><path d="M18 9v10M10 27v5M26 27v5" stroke="currentColor" stroke-width="3"/><g fill="var(--paper)"><circle cx="10" cy="23" r="2"/><circle cx="26" cy="23" r="2"/></g></svg>Gabtoli</strong>
+<nav aria-label="Explorer"><a href="#journey">Journey</a><a href="#capacity">Capacity</a><a href="#investigate">Investigate</a><a href="#design">My design</a></nav>
+<div class="tools"><button id="theme">Dark</button><button id="reset">Reset</button></div>
+</div></header>
+<main class="wrap">
+<p role="alert" id="error" hidden></p>
+<p role="status" id="notice">Opening the ticket office…</p>
+<section id="journey">
+<div class="headline"><h1 tabindex="-1">The Eid ticket rush</h1><span>Gabtoli, Dhaka · A simulated sale</span></div>
+<div class="columns">
+<article>
+<div id="art" role="img" aria-label="A bus arrives beside the ticket office at dawn. Mina waits with a bag and her phone."><img src="fallback.svg" width="820" height="420" alt="The queue at the ticket office"></div>
+<div class="player row"><button id="play" class="solid">Play</button><button id="back" aria-label="Previous scene">‹</button><button id="next" aria-label="Next scene">›</button><input id="beat" type="range" aria-label="Scene" min="0" max="3" value="0"><button id="skip">Skip to chart</button></div>
+<div id="story" aria-live="polite"></div>
+</article>
+<aside class="ticket">
+<div class="stamp row">Passenger copy <span id="ref"></span></div>
+<div class="pad">
+<h2>Choose your journey</h2>
+<label>Your name (optional)<input id="person" maxlength="32" autocomplete="off" placeholder="Guest passenger"></label>
+<label>From Dhaka to<select id="route"></select></label>
+<div class="row fare"><span>Simulated fare</span><b id="fare"></b></div>
+<button id="find" class="solid wide">Where is my payment?</button>
+</div>
+<div class="stub"><span id="holder">Guest passenger</span><div class="barcode"></div></div>
+</aside>
+</div>
+<div id="clocks" hidden>
+<h2 tabindex="-1" id="clockTitle">Your two clocks</h2>
+<p>Both clocks start when you press Pay. Stop at the reply, then check when the money moves.</p>
+<div class="duo"><div>App reply<strong id="ack"></strong></div><div>Transfer result<strong id="commit"></strong></div></div>
+<div class="row"><button id="follow">Replay clocks</button><button id="reply">At reply</button><button id="finish">Final result</button></div>
+<label>Time since you pressed Pay · <output id="elapsed"></output><input id="clockTime" type="range" min="0" step="10"></label>
+<p id="trace"></p><p id="retryNote"></p><button id="retry">Try one retry per passenger</button>
+<a href="#capacity">Run the ticket office →</a>
+</div>
+</section>
+
+<section id="capacity" hidden>
+<div class="headline"><h1 tabindex="-1">Run the ticket office</h1><span id="identity"></span></div>
+<div class="columns">
+<div class="settings quick"><h2>Move the crowd</h2>
+<p>Try steady arrivals, then the Eid rush. Same passengers. How many have to wait?</p>
+<div class="row"><button id="quiet">Steady arrivals</button><button id="rush">Eid rush</button></div>
+<label id="burstLabel" for="burst"></label><input type="range" id="burst" min="0" step="1">
+<p id="burstResult" role="status"></p><button id="edit">Change capacity or retries</button></div>
+<article>
+<div id="plot" tabindex="-1"></div>
+<div class="row key"><span>Arrived so far</span><span>Paid so far</span><span>In queue now</span></div>
+<label>Second <output id="second"></output><input type="range" id="time" min="1" value="30"></label>
+<div class="row"><button id="animate">Play sale</button><button id="peak">End of rush</button><button id="end">Final second</button></div>
+<p id="reading"></p>
+<details id="breakdown"><summary>Show all counts at this second</summary><div id="snapshot"></div></details>
+<h2>Did we keep our promises?</h2>
+<div id="scores"></div>
+<p id="explain"></p>
+<div class="row"><button id="pin">Save to compare</button><a href="#design">View design →</a></div>
+<div id="compare"></div><a href="#journey" id="locate">Find my payment →</a><p><a href="#investigate">Investigate a missing reply →</a></p>
+</article>
+<aside class="settings advanced">
+<h2 id="rules" tabindex="-1">Change the rules</h2>
+<p>Change one setting, then run the sale again.</p>
+<div id="fields"></div><p id="context"></p>
+<button id="apply" class="solid wide">Run changes</button>
+<p id="change" role="status"></p><button class="wide" id="see">Inspect chart</button>
+</aside></div>
+</section>
+
+<section id="investigate" hidden>
+<div class="headline"><h1 tabindex="-1">Did the money move?</h1><span>Independent cases · Original sale</span></div>
+<div class="columns">
+<article>
+<div class="row" id="cases"><button data-case="0">Case A</button><button data-case="1">Case B</button><button data-case="2">Case C</button></div>
+<div class="phone"><small id="caseRef"></small><h2 id="screen"></h2><p lang="bn">টাকা কি পৌঁছেছে?</p><small>“Did the money arrive?”</small></div>
+<p>Check the payment record, then try another case. Does the same phone message mean the same thing?</p>
+<div class="row"><button id="lookup" class="solid">Payment record</button><button id="history">Account history</button><button id="restore" hidden>Restore connection</button></div>
+<p id="evidence" role="status"></p>
+</article>
+<aside class="settings"><h2>What happened?</h2><p>Each case starts with the original sale. You can reveal the sequence here without changing your own run.</p><button id="watch">Reveal timeline</button><div id="timeline"></div><p><a href="#design">Review my design →</a></p></aside>
+</div></section>
+
+<section id="design" hidden>
+<div class="headline"><h1 tabindex="-1">My payment design</h1><span>Version 1 · Classroom model</span></div>
+<div class="columns">
+<article><div id="report"></div><a href="#capacity">Revise assumptions →</a></article>
+<aside class="settings"><h2>Keep your design</h2><p>The report records your last run. Your name stays on this page.</p>
+<button id="json" class="solid wide">Download JSON</button>
+<button id="text" class="wide">Download readable report</button>
+<label>Replay a saved design<input type="file" accept=".json" id="file"></label>
+<p id="imported" role="status"></p>
+</aside></div>
+</section>
+</main>
+<footer class="wrap">Payment System · Part I &nbsp; / &nbsp; Fictional fares and simulated transfers</footer>
+<script type="module" src="office.js"></script>
+</body></html>

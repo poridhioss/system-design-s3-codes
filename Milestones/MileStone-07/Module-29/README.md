@@ -15,3 +15,4 @@ Refer to the step-by-step lab guides on the Poridhi platform for execution instr
 | Lab | Code | Run |
 | --- | --- | --- |
 | M29-L1 | [Where Does Your Money Go?](L1-Where-Does-Your-Money-Go/) | Use Node.js 20 or newer. Run `npm install`, `npm test` and `npm start` in the lab folder. Open port `3001` for Payment Atlas. |
+| M29-L2 | [Payment System Design with RESHADED](L2-Payment-RESHADED-Blueprint/) | Use Node.js 20 or newer. Run `npm install`, `npm test` and `npm start` in the lab folder. Open port `3001` for the payment capacity explorer. |
