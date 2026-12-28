@@ -1,0 +1,60 @@
+import pg from 'pg'
+import { readFile } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
+
+const connectionString = process.env.LAB_DATABASE_URL || 'PASTE_POSTGRESQL_CONNECTION_STRING_HERE'
+if (!/^postgres(ql)?:\/\//.test(connectionString))
+  throw new Error('Replace the connection placeholder in db.js with the PostgreSQL URL')
+
+export const pool = new pg.Pool({
+  connectionString,
+  options: '-c lock_timeout=3000 -c search_path=retry29,pg_catalog',
+  max: 6, connectionTimeoutMillis: 5000, query_timeout: 12000, statement_timeout: 10000
+})
+pool.on('error', e => console.error('Idle PostgreSQL connection lost', e.code))
+
+export class Problem extends Error {
+  constructor(message, status = 400) { super(message); this.status = status }
+}
+
+export async function transaction(work) {
+  const client = await pool.connect()
+  let committing = false, discard = false
+  try {
+    await client.query('BEGIN ISOLATION LEVEL READ COMMITTED')
+    const result = await work(client)
+    committing = true
+    const reply = await client.query('COMMIT')
+    if (reply.command !== 'COMMIT') throw new Error('Unexpected commit reply')
+    return result
+  } catch (error) {
+    if (committing && (!(error instanceof pg.DatabaseError) || /^(08|57P|40003)/.test(error.code))) {
+      discard = true
+      throw new Problem('Commit unconfirmed. Check the original payment before acting.', 503)
+    }
+    try { await client.query('ROLLBACK') } catch { discard = true }
+    throw error
+  } finally { client.release(discard) }
+}
+
+export async function setup() {
+  const sql = await readFile(new URL('./schema.sql', import.meta.url), 'utf8')
+  await transaction(async client => {
+    for (const statement of sql.split(/^-- next$/m)) {
+      if (Buffer.byteLength(statement) + 6 >= 700) throw Error('Oversized SQL statement')
+      await client.query(statement)
+    }
+  })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    if (process.argv[2] === 'setup') await setup()
+    console.log((await pool.query(`SELECT version(), current_user,
+      current_setting('synchronous_commit') AS synchronous_commit,
+      current_setting('transaction_isolation') AS isolation, current_setting('fsync') AS fsync, to_regclass('retry29.entries') AS entries`)).rows[0])
+  } catch (e) {
+    console.error('Check PostgreSQL settings, route and schema permissions.', e.message)
+    process.exitCode = 1
+  } finally { await pool.end() }
+}
