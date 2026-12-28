@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two counters · Concurrency Control in Payment Systems</title>
+<link rel="stylesheet" href="street.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<strong class="brand"><svg viewBox="0 0 42 36" width="40" aria-hidden="true"><path fill="#ffa882" d="M2 5h28v21H2z"/><path fill="#81dbc8" d="M12 11h28v21H12z"/><circle cx="26" cy="21.5" r="6" fill="#102f38"/></svg>Two counters</strong>
+<button id="reset">Start over</button><button id="theme">Dark</button>
+</div></header>
+<main class="wrap">
+<div class="row heading"><h1>Who spent the money?</h1><button id="mystery">Solve three ৳300 endings</button></div>
+<section id="challenge" hidden aria-labelledby="mTitle">
+<h2 id="mTitle" tabindex="-1">Three wallets, each showing ৳300</h2>
+<p>Each started with ৳1,000. One paid for a ticket, one paid for medicine and one lost a deduction. Inspect each history, then decide.</p>
+<div id="files"></div><button id="back">Back to the counters</button>
+</section>
+<div id="desk">
+<button id="configure" aria-expanded="false" aria-controls="controls">Change case or run PostgreSQL</button>
+<div class="settings" id="controls">
+<label>Experiment<select id="case"></select></label>
+<label>First writer<select id="first"><option>A</option><option>B</option></select></label>
+<label>First writer’s decision<select id="end"><option value="commit">Commit</option><option value="rollback">Roll back</option></select></label>
+<button id="fresh" class="accent">Run PostgreSQL</button>
+</div>
+<div id="message" role="status"></div>
+<div class="spread">
+<section aria-label="Playback">
+<nav class="row" aria-label="View this moment"><button data-view="0">Checkout</button><button data-view="1">Database</button><button data-view="2">SQL &amp; records</button></nav>
+<div id="stage">
+<div id="street"></div>
+<div id="db" hidden></div>
+<div id="sql" tabindex="0" aria-label="SQL and records for this event" role="region" hidden></div>
+</div>
+<div class="player row">
+<button id="play" class="accent">Play</button><button id="prev" aria-label="Previous event">‹</button><input id="seek" aria-label="Event" type="range" min="0" value="0"><button id="next" aria-label="Next event">›</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<div class="row source"><span id="origin">Loading recordings…</span><span id="number"></span></div>
+<p class="fine">Playback only changes the view. Run PostgreSQL executes a fresh case in the lab database.</p>
+</section>
+<aside>
+<div class="row" id="chapters"></div>
+<section aria-live="polite" aria-atomic="true"><h2 id="event">Opening the wallet…</h2><div id="copy"></div></section>
+<button id="advance" class="accent">Next event</button>
+<div id="choice">
+<label>Follow<select id="follow"></select></label>
+<label>Your prediction<select id="guess"></select></label>
+</div>
+<p id="response"></p>
+<button id="compare">Try the other ending</button>
+</aside>
+</div>
+<details id="notes"><summary>How to read this experiment</summary><div id="help"></div></details>
+</div>
+<noscript>This player needs JavaScript. The terminal experiments also work independently.</noscript>
+</main>
+</body></html>
