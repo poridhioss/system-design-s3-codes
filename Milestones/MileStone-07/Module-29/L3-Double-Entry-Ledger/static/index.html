@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khata · The payment journal</title>
+<link rel="stylesheet" href="book.css">
+<script type="module" src="book.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="#story"><svg viewBox="0 0 44 40" width="42" aria-hidden="true"><path fill="currentColor" d="M1 8l18 5v22L1 30zm42 0-18 5v22l18-5z"/><path fill="var(--red)" d="M20 9L5 4V1l17 5 17-5v3L24 9v22h-4z"/></svg> Khata</a>
+<nav aria-label="Activities">
+<a href="#story">Story</a><a href="#complete">Entry</a><a href="#investigate">Investigate</a><a href="#split">Fee</a><a href="#transfer">Transfer</a>
+</nav>
+<select id="theme" aria-label="Color theme"><option>System</option><option>Light</option><option>Dark</option></select>
+</header>
+<main>
+<section id="story">
+<div class="scene">
+<div class="intro">
+<div class="eyebrow">Puran Dhaka · Closing time</div>
+<h1>Two phones. <br>One <i>khata.</i></h1>
+<p>Mina paid ৳1,200 for a bus ticket. Follow the fare into the provider’s books, then complete both sides yourself.</p>
+<a class="primary" href="#complete">Open the book <span aria-hidden="true">→</span></a>
+</div>
+<div class="film">
+<object data="shop.svg" type="image/svg+xml" id="art" tabindex="-1" aria-label="Mina and Sami beside two phones and a ruled book in the shop">
+<p>Sami opens his own account book. The provider’s books show a debit to Mina and a matching credit to the operator.</p></object>
+<div class="caption" aria-live="polite"><b id="speaker"></b><div id="line"></div><small id="translation"></small></div>
+<div class="player">
+<button id="prev" aria-label="Previous moment">‹</button>
+<button id="play">Play</button>
+<button id="next" aria-label="Next moment">›</button>
+<input id="seek" aria-label="Story position" type="range" min="0" max="200" value="0">
+<select aria-label="Playback speed" id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><button id="replay">Replay</button>
+</div>
+</div>
+</div>
+</section>
+<section id="work" hidden>
+<div class="row"><div class="eyebrow" id="mode"></div><button id="reset">Reset draft</button></div>
+<h1 id="title" tabindex="-1"></h1>
+<p id="task"></p>
+<form id="custom" hidden>
+<label>Merchant account<select id="merchant"></select></label>
+<label>Total in taka<input id="total" inputmode="decimal" value="500"></label>
+<label>Fee included in taka<input id="fee" inputmode="decimal" value="0"></label>
+<button class="primary">Prepare instruction</button>
+</form>
+<button id="another" hidden>Try a fresh investigation</button>
+<div id="desk">
+<div class="book">
+<div class="leaf">
+<h2>Debit</h2>
+<div class="entry"><span>Mina <small>MINA</small></span><strong id="due"></strong></div>
+<div class="note" id="debitNote">The provider owes Mina less.</div>
+</div>
+<div class="leaf">
+<h2>Credit</h2>
+<label id="recipientLabel">Rangpur Express<select id="recipient"></select></label>
+<label>Operator receives (৳)<input id="amount" inputmode="decimal" autocomplete="off"></label>
+<label id="incomeLabel">Fee revenue (৳)<input id="income" inputmode="decimal"></label>
+<button id="penny">Try one poisha less</button>
+</div>
+</div>
+<div class="row summary"><strong id="diff" aria-live="polite"></strong><button id="inspect" class="primary">Check Mina’s instruction</button></div>
+</div>
+<div id="feedback" tabindex="-1" role="status"></div>
+<div id="evidence" hidden>
+<h2 id="outcome"></h2>
+<p id="terms"></p><p id="reason"></p>
+<button id="post" class="primary">Confirm and post</button>
+<button id="lookup" hidden>Check saved payment</button>
+</div>
+<div id="result" hidden>
+<h2>Posted journal</h2>
+<p id="reference"></p>
+<div id="rows"></div><p id="funds"></p>
+<h3>Account histories</h3>
+<div class="actions" id="histories"></div>
+<div id="history" aria-live="polite"></div>
+</div>
+<a id="advance" hidden></a>
+</section>
+<noscript>Please enable JavaScript to operate the journal.</noscript>
+</main>
+<footer><span>Double-entry accounting</span><span>Fictional accounts · BDT</span></footer>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "name": "payment-ledger-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test:connections": "node db.js check",
+    "setup": "node db.js setup",
+    "fresh": "node fixtures.js",
+    "test": "node --test test_ledger.js",
+    "benchmark": "node benchmark.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
