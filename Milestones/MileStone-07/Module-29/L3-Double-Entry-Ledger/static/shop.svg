@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 416" role="img" aria-labelledby="title">
+<title id="title">Mina and Sami study a ruled account book under the shop lamp in Puran Dhaka.</title>
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#203057"/><stop offset=".58" stop-color="#b55c51"/><stop offset="1" stop-color="#ffbb64"/></linearGradient>
+<radialGradient id="wood" cx=".5" cy=".2" r=".65"><stop stop-color="#e49b52"/><stop offset=".68" stop-color="#944629"/><stop offset="1" stop-color="#4b2626"/></radialGradient>
+<linearGradient id="paper"><stop stop-color="#ffe3a7"/><stop offset=".46" stop-color="#fff1c8"/><stop offset=".5" stop-color="#d4a66b"/><stop offset=".54" stop-color="#fff1c8"/><stop offset="1" stop-color="#ffdf9e"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffdc79" stop-opacity=".55"/><stop offset="1" stop-color="#ff9c4b" stop-opacity="0"/></radialGradient>
+<pattern id="windows" width="31" height="39" patternUnits="userSpaceOnUse"><path fill="#ffa657" d="M8 5h10v15H8z"/><path fill="#65364a" d="M12 5h2v15h-2z"/></pattern>
+<pattern id="rule" width="100" height="19" patternUnits="userSpaceOnUse"><path d="M0 18h100" stroke="#759db0" opacity=".65"/></pattern>
+<pattern id="print" width="28" height="28" patternUnits="userSpaceOnUse"><path fill="#ffbc69" d="M14 5l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></pattern>
+<g id="phone">
+<rect width="81" height="139" y="6" fill="#301e27" rx="12"/>
+<rect width="81" height="139" fill="#19283b" stroke="#09182c" stroke-width="3" rx="12"/>
+<rect x="6" y="6" width="69" height="126" rx="8" fill="#fcdfae"/>
+<path d="M26 9h27" stroke="#15283a" stroke-width="6" stroke-linecap="round"/>
+<circle cx="40" cy="47" r="17" fill="#126562"/><path d="M32 47l6 6 11-13" fill="none" stroke="#fff3cb" stroke-width="4"/>
+<path d="M15 92h50m-50 9h25m-25 9h42" stroke="#bf9f77" stroke-width="4"/>
+</g>
+<g id="shelf">
+<path fill="#341f2a" d="M0 0h142v241H0z"/><path fill="#985338" d="M0 54h142v9H0zm0 75h142v10H0zm0 79h142v9H0z"/>
+<g fill="#b34e35"><path d="M9 8h28v46H9zm39 72h28v49H48zm44 68h27v60H92z"/><path fill="#df993f" d="M40 2h42v52H40zm41 75h21v52H81zM6 157h41v51H6z"/><path fill="#27696b" d="M86 13h36v41H86zM7 72h38v57H7zm45 76h35v60H52z"/></g>
+<path stroke="#f8bf72" stroke-width="6" d="M12 25h21m15 6h25m16 4h30M13 90h26m14 6h18m-60 82h30m17-5h22"/>
+</g>
+</defs>
+<rect width="760" height="416" fill="url(#dusk)"/>
+<circle cx="474" cy="74" r="24" fill="#ffdc8c"/>
+<path fill="#653b51" d="M0 175h250v-47h34V97h8V79h5v18h7v41h29v-25h43v22h26v-19h10V90l15-18 15 18v26h13v35h35V99h19V74h48v63h84v103H0z"/>
+<path fill="#282b46" d="M241 225v-81h61v21h53v-9h42v31h37v-46h53v-14h47v110z"/>
+<path fill="url(#windows)" d="M241 225v-81h61v21h53v-9h42v31h37v-46h53v-14h47v110z"/>
+<g stroke="#271e32" fill="none"><path stroke-width="4" d="M120 2Q350 165 654 4M117 36Q335 91 625 11"/><path d="M139 64Q375 117 642 0"/></g>
+<use href="#shelf"/><use href="#shelf" transform="translate(760) scale(-1 1)"/>
+<path d="M137 0v222M621 0v222" stroke="#472735" stroke-width="20"/>
+<circle cx="380" cy="87" r="202" fill="url(#glow)"/>
+<path stroke="#221f30" stroke-width="7" d="M380 0v28"/>
+<path fill="#133d47" d="M369 19h22l4 16q36 6 50 43H315q14-37 50-43z"/>
+<ellipse cx="380" cy="78" rx="65" ry="10" fill="#ffbe44"/>
+<ellipse cx="380" cy="79" rx="48" ry="7" fill="#fff5c8"/>
+<path d="M350 48q10-9 19-9" stroke="#529487" stroke-width="5" fill="none"/>
+<!-- Mina -->
+<g id="mina">
+<path d="M92 224Q120 174 131 103C142 23 226 29 248 86Q257 103 270 118Q283 141 268 181L290 245H90" fill="#172239"/>
+<path d="M63 251Q69 182 170 157L211 151Q287 166 320 250" fill="#b43c29"/>
+<path d="M63 251Q69 182 170 157L211 151Q287 166 320 250" fill="url(#print)"/>
+<path d="M174 132l-10 37q27 31 60 4l-10-42" fill="#bd613b"/>
+<path d="M156 102Q161 54 222 63Q252 70 250 105l11 21-11 5q-4 37-35 34-33-3-47-38Q144 113 156 102" fill="#ec955e"/>
+<path d="M150 113Q140 42 207 42Q238 42 251 83Q222 79 200 62Q191 97 168 113L165 148Q131 137 150 113" fill="#202139"/>
+<path d="M141 96q14-45 56-46" stroke="#563649" fill="none" stroke-width="6"/>
+<circle cx="169" cy="129" r="8" stroke="#ffce5b" stroke-width="4" fill="none"/>
+<path d="M213 102q9-6 20 0m-3 38q9 7 17 0" stroke="#4d252c" fill="none" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="227" cy="111" rx="4" ry="5" fill="#291e29"/>
+<path d="M107 235L143 160Q207 210 258 171l19 33q-91 20-121-6l-12 38" fill="#147173"/>
+<path fill="none" stroke="#eca344" stroke-width="4" d="M117 235l27-64q57 50 121 11"/>
+</g>
+<!-- Sami -->
+<g id="sami">
+<path d="M447 243q13-64 95-84l56 3q76 10 101 85" fill="#126262"/>
+<path d="M599 140v29l-46 35-22-29 6-44" fill="#ae5536"/>
+<path d="M517 78q-18 23-14 39l-10 14 11 7q8 36 44 27 53-14 56-63l-21-34z" fill="#db8048"/>
+<path fill="#1b2130" d="M495 95q-13-22 8-30 15-28 43-17 52-9 65 25 11 29-15 60l-10-31q-12 2-18-23-33 20-73 16"/>
+<path d="M508 71q35-21 74-7" fill="none" stroke="#533444" stroke-width="6"/>
+<ellipse cx="587" cy="119" rx="11" ry="14" fill="#df834e"/>
+<path fill="#222433" d="M571 104q-7 40-33 41l-15-7-19 5q4 39 34 35 42-7 43-72z"/>
+<path d="M515 151l13 2" stroke="#ee9961" stroke-width="3"/>
+<path d="M517 105l22-5" stroke="#331c23" stroke-width="4"/>
+<circle cx="523" cy="116" r="4" fill="#281a22"/>
+<g fill="none" stroke="#312535" stroke-width="3"><rect x="507" y="105" width="40" height="25" rx="10"/><path d="M547 111l37-3m-77 6-13-3"/></g>
+<path fill="#398a7d" d="M603 153l23 16-48 48-25-13zm-71 15-19 9 14 37 26-10z"/>
+<path d="M553 204v34" stroke="#163944" stroke-width="5"/><circle cx="562" cy="220" r="3" fill="#ffc560"/>
+</g>
+<path d="M0 224h760v192H0z" fill="url(#wood)"/>
+<path stroke="#3f1f24" opacity=".4" stroke-width="3" d="M0 255h760M0 315h760M0 381h760"/>
+<g fill="none" stroke="#efad6a" opacity=".22"><path d="M0 280q120-21 240 0t240 0 280 0M0 330q130 20 280 0t480 0M0 393q100-17 142 0t230 0 388 0"/></g>
+<g transform="translate(60 255) rotate(-10)"><use href="#phone"/><text x="40" y="81" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="16" fill="#19283b">৳800</text></g>
+<g transform="translate(638 238) rotate(11)"><use href="#phone"/><text x="40" y="81" text-anchor="middle" font-family="Arial" font-size="15" fill="#19283b">Sami</text></g>
+<g id="book">
+<path fill="#431e24" d="M212 237q90-13 168 0 90-13 168 0l38 161q-124-7-206 6-94-13-206-6z"/>
+<path fill="#c48b58" d="M215 237h330l29 151q-115-6-194 8-90-14-194-7z"/>
+<path fill="url(#paper)" d="M219 231q72-14 161 1 87-15 161-1l31 149q-104-10-192 8-92-18-192-8z"/>
+<path fill="url(#rule)" d="M220 246h320l26 129H193z"/>
+<path stroke="#b54129" fill="none" d="M243 230l-24 146m297-147 24 146"/>
+<path d="M380 234v153" stroke="#af7744" stroke-dasharray="7 6" stroke-width="3"/>
+<g id="scribble" fill="none" stroke="#324762" stroke-width="2">
+<path d="M256 264q7-15 12 0t13 0l18-6 20 3m-67 22q16-13 24 0t20-2m-46 21q15-14 21-2t22 0l21-6m98-29q7-15 12 0t13 0l18-6 20 3m-67 22q16-13 24 0t20-2m-46 21q15-14 21-2t22 0l21-6"/>
+<path stroke="#9e3028" d="M251 317h82m-81 4h82m77-4h83m-82 4h82"/></g>
+<g id="journal" opacity="0" font-family="Georgia" font-size="18" text-anchor="middle" fill="#192e49">
+<rect x="362" y="234" width="36" height="25" fill="#ffedbf"/><rect x="362" y="341" width="36" height="24" fill="#ffedbf"/><text x="380" y="255" font-weight="bold">Provider’s books</text>
+<text x="300" y="284">Mina</text><text x="452" y="284">Operator</text>
+<g id="both"><text x="300" y="320">Dr ৳1,200</text><text x="452" y="320">Cr ৳1,200</text></g>
+<text x="380" y="359" fill="#9c321c">PAY-30000</text></g>
+</g>
+<g id="turn" opacity="0">
+<path d="M380 232Q466 203 538 226L570 375Q484 368 380 388Z" fill="#fff1c8" stroke="#c69351" stroke-width="2"/>
+<path d="M403 251h119m-119 21h123m-123 21h129m-129 21h133m-133 21h137m-137 21h141" stroke="#7799ab"/>
+</g>
+<g id="pen" transform="translate(455 341)"><path fill="#152938" d="M0 0l10-22 100-89 10 11L19-12z"/><path fill="#ffd878" d="M0 0l10-22 9 10zM90-93l5-5 10 11-5 5z"/><path d="M54-52l49-44" stroke="#4c8092" stroke-width="3"/></g>
+</svg>
