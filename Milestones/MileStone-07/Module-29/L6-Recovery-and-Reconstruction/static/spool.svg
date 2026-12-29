@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140">
+<circle r="67" fill="#bd8450" stroke="#f5d391" stroke-width="2"/>
+<circle r="61" fill="#eebc70" stroke="#613d32" stroke-width="2"/>
+<path id="hole" d="M-16 -23Q-25 -47 -11 -51Q0 -54 11 -51Q25 -47 16 -23Q8 -14 -16 -23Z" fill="#202e34" stroke="#935b37" stroke-width="3"/>
+<use href="#hole" transform="rotate(72)"/><use href="#hole" transform="rotate(144)"/>
+<use href="#hole" transform="rotate(216)"/><use href="#hole" transform="rotate(288)"/>
+<circle r="12" stroke="#744030" stroke-width="3" fill="#d89546"/>
+<circle r="6" fill="#172e37"/>
+<path d="M0 -60v5" stroke="#a63e26" stroke-width="5"/>
+</svg>

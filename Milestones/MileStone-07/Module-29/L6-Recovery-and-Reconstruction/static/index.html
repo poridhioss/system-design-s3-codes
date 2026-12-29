@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The History Reel · Payment recovery</title>
+<link rel="stylesheet" href="reel.css">
+<script src="reel.js" type="module"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="#story"><svg viewBox="0 0 46 36" width="46" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2.5"><circle cx="15" cy="15" r="12"/><circle cx="34" cy="18" r="8"/><path d="M3 33h40M15 3l19 7M15 27l19-1"/></g><g fill="currentColor"><circle cx="11" cy="11" r="3"/><circle cx="19" cy="11" r="3"/><circle cx="15" cy="20" r="3"/><circle cx="34" cy="18" r="3"/></g></svg>The History Reel</a>
+<nav aria-label="Investigation"><a href="#story">Story</a><a href="#memory">Recovery</a><a href="#reader">Reader</a><a href="#rebuild">Rebuild</a><a href="#proof">Proof</a><a href="#case">New case</a></nav>
+<button id="theme" aria-label="Switch theme"></button>
+</header>
+<main>
+<section id="story">
+<div class="cinema">
+<div id="scene" aria-hidden="true"></div>
+<div class="player">
+<button id="playStory">Play</button><button id="backStory" aria-label="Previous scene">◀</button>
+<input type="range" id="sceneStep" min="0" max="3" value="0" aria-label="Scene">
+<button id="nextStory" aria-label="Next scene">▶</button><output id="frame"></output>
+</div>
+<div id="caption" aria-live="polite"></div>
+</div>
+<div class="opening">
+<p class="place">Dhaka · Branch counter</p>
+<h1>Did the money <em>reach her sister?</em></h1>
+<p>Mina tried to send ৳1,000 just as the power went out. The terminal is back. It still shows her old balance of ৳1,800.</p>
+<label for="guess">Your first thought <small>(optional)</small></label>
+<select id="guess"><option value="">I need more evidence</option><option>The transfer stopped</option><option>The display is behind</option><option>The display is wrong</option></select>
+<a class="primary" href="#memory">Open the records <span>→</span></a>
+</div>
+</section>
+<section id="desk" hidden>
+
+<div id="bar">
+<label>Case <select id="scenario"></select></label>
+<button id="fresh" aria-describedby="notice" title="Write a separate test history to PostgreSQL">New live run</button><button id="saved" hidden>Return to saved</button><button id="cancel" hidden>Cancel</button>
+<a id="export" download>Export JSON</a>
+<button id="reset">Reset view</button>
+</div>
+<small id="notice">A new live run writes a separate test history to PostgreSQL. Replay and reset only change your view.</small>
+<div id="loadStatus"><div id="network" role="status"></div>
+<div id="error" role="alert" hidden><span></span> <button id="retry">Retry</button></div></div>
+<div id="investigation" hidden>
+<div class="left">
+<div class="machine">
+<div class="row"><strong id="origin"></strong><code id="run"></code></div>
+<div class="deck">
+<div class="wheel"></div>
+<div class="instrument"><span id="instrumentLabel"></span><strong id="amount"></strong><small id="reading"></small></div>
+<div class="wheel"></div>
+</div>
+<div class="row"><span id="stepName"></span><output id="counter"></output></div>
+<div class="player">
+<button id="play">Play</button><button id="prev" aria-label="Previous observation">◀</button>
+<input id="cutoff" type="range" min="0" step="1" aria-label="History cutoff">
+<button id="next" aria-label="Next observation">▶</button>
+</div></div>
+<div id="positions"></div>
+<details id="facts"><summary>Inspect this observation</summary><div id="source"></div></details>
+</div>
+<div class="right">
+<p class="place" id="dimension"></p>
+<h1 id="question" tabindex="-1"></h1>
+<div id="tools"></div>
+<div id="result" aria-live="polite"></div>
+<div id="extra"></div>
+<a id="forward"></a>
+</div>
+</div>
+</section>
+<section id="challenge" hidden>
+<div id="caseStatus"></div>
+<p class="place">Independent investigation · Recorded case</p>
+<h1 tabindex="-1">Can the clerk close the case?</h1>
+<p>Mina paid ৳700 at a ticket counter. The clerk found only ৳695 in the ticket account. Should the branch ask Mina for another ৳5? Choose what to inspect.</p>
+<div class="strip"><button data-clue="balances">Balances</button><button data-clue="book">Journal</button><button data-clue="slips">Order and receipt</button></div>
+<div id="clues" aria-live="polite"></div>
+<label for="verdict">Your finding</label>
+<select id="verdict"><option value="">Choose a finding</option><option value="ok">Mina still owes ৳5</option><option value="wrong">The payment reached the wrong account</option><option value="covered">The records account for the difference</option></select>
+<div class="strip"><button class="primary" id="judge">Check evidence</button><button id="clear">Start over</button></div>
+<p id="feedback" role="status"></p>
+<a href="#proof">Return to the reel</a>
+</section>
+<noscript>This interactive lab needs JavaScript.</noscript>
+</main>
+</body></html>

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "date": "2026-12-29",
+  "unit": "poisha",
+  "source": "Recorded local PostgreSQL experiments",
+  "runs": {
+    "A": {
+      "scope": "Physical standby with replay paused and resumed, then primary crash recovery",
+      "settings": {
+        "version": "18.4 Homebrew",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "synchronous_commit": "on",
+        "synchronous_standby_names": ""
+      },
+      "receipt": {
+        "run": "aad14b73-14a3-4ab4-bca7-3fcacea32aa6",
+        "payment": "PAY-3a67ae04-aba4-4930-8471-7e0055123938",
+        "journal": "6609dc40-1a76-4396-96c5-c6c366364c47",
+        "id": "f3f7fbb0-a0fe-49b4-9448-b01c789542b4",
+        "order": "B",
+        "payer": "MINA",
+        "recipient": "SISTER",
+        "currency": "BDT",
+        "amount": 100000,
+        "fee": 0
+      },
+      "primaryFlush": "0/3003C80",
+      "primary": 80000,
+      "paused": {
+        "receive": "0/3003C80",
+        "replay": "0/3000000",
+        "balance": 180000
+      },
+      "resumed": {
+        "receive": "0/3003C80",
+        "replay": "0/3003C80",
+        "balance": 80000
+      },
+      "redoStart": "0/3000028",
+      "redoDone": "0/3003C58",
+      "recovered": 80000,
+      "reference": "discovery-evidence.md / A"
+    },
+    "B": {
+      "scope": "Same primary, two snapshots and unclean restart",
+      "settings": {
+        "version": "18.4 Homebrew",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "synchronous_commit": "on",
+        "synchronous_standby_names": ""
+      },
+      "receipt": {
+        "run": "596527a8-c871-40e8-95ca-6a64047233ca",
+        "payment": "PAY-54b4dacf-de0b-481f-ad1b-ebafb92a55fd",
+        "journal": "ecf93d3f-1c54-42ee-9c4c-deb6897c4d7b",
+        "id": "4f4ed592-ef97-4648-8c58-8f14fdd37552",
+        "order": "B",
+        "payer": "MINA",
+        "recipient": "SISTER",
+        "currency": "BDT",
+        "amount": 100000,
+        "fee": 0
+      },
+      "old": 180000,
+      "fresh": 80000,
+      "redoStart": "0/18391A8",
+      "redoDone": "0/183B5B8",
+      "recovered": 80000,
+      "reference": "discovery-evidence.md / B"
+    },
+    "C": {
+      "scope": "Two-row SQL example, immediate stop after acknowledgement. Timing dependent.",
+      "versions": [
+        "16.14 Debian",
+        "18.4 Debian"
+      ],
+      "trialsPerModePerVersion": 5,
+      "fsync": "on",
+      "before": 180000,
+      "acknowledged": 80000,
+      "recoveredByCommitMode": {
+        "on": [
+          80000,
+          80000,
+          80000,
+          80000,
+          80000
+        ],
+        "off": [
+          180000,
+          180000,
+          180000,
+          180000,
+          180000
+        ]
+      },
+      "reference": "turn-2b-evidence.md / C"
+    },
+    "E": {
+      "scope": "Interrupted before commit, confirmed rollback, then retry while standby offline and stale promotion",
+      "settings": {
+        "version": "18.4 Homebrew",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "synchronous_commit": "on",
+        "synchronous_standby_names": ""
+      },
+      "inside": 80000,
+      "afterInterruption": 180000,
+      "receipt": {
+        "run": "d32cfac3-c261-42bd-9402-8177f6a59184",
+        "payment": "PAY-2c3c1853-c8e5-4081-91ee-720fa2a50071",
+        "journal": "6b0acf2f-a7cc-4862-a9d3-8eb0483ddd39",
+        "id": "d458fc58-7f5f-4c1f-95f3-bddd167f52cb",
+        "order": "B",
+        "payer": "MINA",
+        "recipient": "SISTER",
+        "currency": "BDT",
+        "amount": 100000,
+        "fee": 0
+      },
+      "oldPrimary": 80000,
+      "originalFlush": "0/3002800",
+      "branchPoint": "0/3000000",
+      "promotedFlush": "0/30B5F08",
+      "promoted": 180000,
+      "reference": "turn-2b-evidence.md / E"
+    },
+    "G": {
+      "scope": "Single SQL delta, primary checkpoint before commit. Each standby reached both targets.",
+      "targets": {
+        "16.14": [
+          "0/3000170",
+          "0/3000198"
+        ],
+        "18.4": [
+          "0/30022D0",
+          "0/3002390"
+        ]
+      },
+      "beforeCommit": 180000,
+      "afterCommit": 80000,
+      "reference": "turn-2b-evidence.md / G"
+    }
+  }
+}
