@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>7A · The missing ticket | Borishailla Monu Travells</title>
+    <link rel="stylesheet" href="coach.css" />
+    <script src="coach.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="mark">
+          <svg width="48" height="38" viewBox="0 0 48 38" aria-hidden="true">
+            <path fill="currentColor" d="M10 3h26q7 0 8 8l3 16H5V8q0-5 5-5" />
+            <path fill="#ffdb44" d="M10 9h9v9h-9zm12 0h9v9h-9zm12 0h5l3 9h-8z" />
+            <path d="M1 24h27" stroke="#ffdb44" stroke-width="4" />
+            <g fill="currentColor">
+              <circle cx="14" cy="31" r="5" />
+              <circle cx="38" cy="31" r="5" />
+            </g></svg
+          ><span>Borishailla Monu Travells</span>
+        </div>
+        <span class="tag">Checkout lab</span>
+        <button id="home" class="bare" hidden>New case</button>
+        <select aria-label="Theme" id="theme" title="Theme">
+          <option>System</option>
+          <option>Light</option>
+          <option>Dark</option>
+        </select>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="alert" role="alert"></div>
+      <div class="layout">
+        <section id="passenger" aria-label="Passenger view">
+          <div class="view-label">Passenger message</div>
+          <div id="scene">
+            <img
+              src="window.svg"
+              alt="A passenger in seat 7A checks her phone beside the river."
+              width="640"
+              height="462"
+            />
+            <div class="bubble">
+              <strong id="bn" lang="bn">টিকিটটা কোথায়?</strong
+              ><small id="en">“Where’s my ticket?”</small>
+            </div>
+          </div>
+          <div class="booking">
+            <div class="between">
+              <strong class="route"
+                >Dhaka <span aria-hidden="true">→</span>
+                <span id="destination">Barishal</span></strong
+              ><strong>৳500</strong>
+            </div>
+            <div class="between">
+              <span><span id="who">Mina</span> · Seat 7A</span
+              ><span lang="bn" id="local">ঢাকা থেকে বরিশাল</span>
+            </div>
+            <div id="ticket" hidden></div>
+          </div>
+          <details id="personal">
+            <summary>Personalize this trip</summary>
+            <form id="profile">
+              <label
+                >Fictional passenger name<input
+                  id="alias"
+                  maxlength="24"
+                  placeholder="Mina"
+                  autocomplete="off" /></label
+              ><label
+                >Destination<select id="city">
+                  <option>Barishal</option>
+                  <option>Khulna</option>
+                  <option>Faridpur</option>
+                </select></label
+              ><button>Apply</button>
+            </form>
+          </details>
+        </section>
+        <section id="desk" aria-label="Merchant view">
+          <div id="intro">
+            <div class="eyeline"><span class="seat">7A</span> Merchant checkout</div>
+            <h1>The missing <br />ticket<span>.</span></h1>
+            <p id="story">
+              The browser disconnected during payment. The merchant still has order M42. Can the
+              ticket be issued?
+            </p>
+            <div class="row">
+              <button class="primary" id="investigate">
+                Investigate <span aria-hidden="true">→</span></button
+              ><button id="watch">Watch the journey</button>
+            </div>
+            <p class="hint">
+              Investigate a hidden outcome or follow the request in the network waterfall.
+            </p>
+          </div>
+          <section id="player" hidden aria-label="Playback">
+            <h2 tabindex="-1" id="playTitle">When did the browser disconnect?</h2>
+            <label id="timing"
+              >Disconnect point<select id="cut">
+                <option value="before">Before the request leaves</option>
+                <option value="transit" selected>Request in transit</option>
+                <option value="after">After capture</option>
+              </select></label
+            >
+            <div id="sequence" aria-label="Sequence diagram" role="group">
+              <div class="participants"><b>Browser</b><b>Provider</b><b>Merchant</b></div>
+              <div id="arrows"></div>
+            </div>
+            <input type="range" aria-label="Trace step" id="seek" min="0" step="1" value="0" />
+            <p id="frame" aria-live="polite"></p>
+            <div class="row">
+              <button id="prev">Back</button><button id="play">Play</button
+              ><button id="next">Next</button><button id="again">Replay</button>
+            </div>
+            <button class="primary" id="apply">Investigate this timing</button>
+            <button id="return" hidden>Back to order</button>
+          </section>
+          <section id="network" hidden aria-label="Network waterfall">
+            <div class="between">
+              <h2>Network</h2>
+              <b>Model · M42 / P17</b>
+            </div>
+            <p>Choose a request or an arrow to inspect the same event. Times are illustrative.</p>
+            <label id="delayLabel"
+              >Provider delay <output id="delayValue"></output>
+              <input type="range" min="100" max="1100" step="100" value="400" id="delay" />
+            </label>
+            <div id="barsModel"></div>
+            <div id="info" aria-live="polite"></div>
+          </section>
+          <div id="choose">
+            <details id="cases">
+              <summary>Try a specific case</summary>
+              <label
+                >Start a new order<select id="scenario">
+                  <option value="after">Captured, reply lost</option>
+                  <option value="before">Submission never sent</option>
+                  <option value="transit">Disconnect in transit</option>
+                  <option value="decline">Definitive rejection</option>
+                  <option value="pending">Processing</option>
+                  <option value="hold">Authorization only</option>
+                  <option value="supported">Lost ID, merchant lookup supported</option>
+                  <option value="unsupported">Lost ID, provider ID required</option>
+                  <option value="order">Wrong order at the same price</option>
+                  <option value="amount">One poisha short</option>
+                  <option value="timeout">First inquiry times out</option>
+                </select></label
+              ><button id="start">Start selected case</button>
+            </details>
+          </div>
+          <section id="order" hidden>
+            <div class="view-label">Merchant record · <span id="payee"></span></div>
+            <div class="between">
+              <h2 tabindex="-1" id="orderTitle">Order M42</h2>
+              <b id="phase"></b>
+            </div>
+            <p id="refs"></p>
+            <div id="message" tabindex="-1" role="status"></div>
+            <div class="row">
+              <button class="primary" id="query">Check provider ID</button
+              ><button id="lookup">Use attempt ID</button>
+            </div>
+            <details id="live">
+              <summary>Network · Lab API</summary>
+              <p>
+                Actual browser timings from the first order read. The provider runs inside the lab
+                server. HTTP status describes the API call.
+              </p>
+              <div class="row">
+                <label
+                  >Show<select id="method">
+                    <option>All</option>
+                    <option>GET</option>
+                    <option>POST</option>
+                  </select></label
+                ><button id="clear">Clear log</button>
+              </div>
+              <div id="requests"></div>
+              <div id="inspect" aria-live="polite"></div>
+            </details>
+            <table id="compare" hidden aria-label="Payment verification"></table>
+            <fieldset>
+              <legend>What should the merchant do?</legend>
+              <div class="row">
+                <button id="issue">Issue ticket</button><button id="wait">Keep pending</button
+                ><button id="retry">New attempt</button>
+              </div>
+            </fieldset>
+            <div id="feedback" role="status" tabindex="-1"></div>
+            <button id="send" hidden>Submit new payment</button>
+            <details id="records">
+              <summary>Inspect records</summary>
+              <label
+                >Find a reference<input type="search" id="filter" placeholder="M42, P17 or C801"
+              /></label>
+              <div id="rows"></div>
+              <details>
+                <summary>Raw merchant record</summary>
+                <pre id="json"></pre>
+              </details>
+            </details>
+            <div class="row">
+              <button id="trace" hidden>Watch this case</button
+              ><button id="refresh">Refresh order</button>
+            </div>
+            <details id="tools" hidden>
+              <summary>Run experiments</summary>
+              <div id="caseActions">
+                <p>Change the simulated provider, then check the order again.</p>
+                <div class="row">
+                  <button id="capture">Capture payment</button
+                  ><button id="fail">Reject payment</button
+                  ><button id="extra">Inject second capture</button
+                  ><button id="expire">Expire reply</button>
+                </div>
+              </div>
+              <p>These comparisons use separate orders. Your case stays open.</p>
+              <fieldset>
+                <legend>Two workers try to release one order</legend>
+                <label
+                  >First writer A<select id="ending">
+                    <option value="commit">Commit</option>
+                    <option value="rollback">Roll back</option>
+                  </select></label
+                ><button id="race">Run race</button>
+                <div id="winner" role="status" tabindex="-1"></div>
+                <ol id="lanes" hidden></ol>
+              </fieldset>
+              <fieldset>
+                <legend>20 simultaneous inquiries</legend>
+                <div class="row">
+                  <label
+                    >Payments<select id="keys">
+                      <option>1</option>
+                      <option>20</option>
+                    </select></label
+                  ><label
+                    >Workers<select id="workers">
+                      <option>1</option>
+                      <option>2</option>
+                    </select></label
+                  >
+                </div>
+                <label class="check"
+                  ><input type="checkbox" checked id="share" />Share overlapping lookups</label
+                >
+                <button id="load">Measure calls</button>
+                <div id="counts" role="status" tabindex="-1"></div>
+                <div id="bars" hidden></div>
+              </fieldset>
+            </details>
+          </section>
+        </section>
+      </div>
+      <div id="progress" role="status"></div>
+      <footer>
+        7A &nbsp; / &nbsp; Merchant checkout <span>Simulated payments · No real money</span>
+      </footer>
+    </main>
+  </body>
+</html>
