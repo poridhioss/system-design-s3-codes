@@ -1,0 +1,19 @@
+{
+  "name": "upi-payments-lab",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node db.js setup",
+    "check": "node db.js check",
+    "test": "node --test test_upi.js",
+    "benchmark": "node benchmark.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

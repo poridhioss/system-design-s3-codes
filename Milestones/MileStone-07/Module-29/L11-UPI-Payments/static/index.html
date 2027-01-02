@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>UPI · Across the Hooghly</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a id="brand" href="#home"
+        ><svg width="38" height="36" viewBox="0 0 38 36" aria-hidden="true">
+          <circle cx="19" cy="15" r="12" fill="#e96440" />
+          <path d="M1 19h36M6 24h26M11 29h16" stroke="currentColor" stroke-width="2.6" /></svg
+        >UPI <i>Explorer</i></a
+      >
+      <nav aria-label="Explorer">
+        <a href="#home">Story</a><a href="#mobile">Mobile</a><a href="#architecture">Architecture</a
+        ><a href="#trace">Trace</a><a href="#experiments">Experiments</a>
+      </nav>
+      <select id="theme" aria-label="Colour theme">
+        <option>System</option>
+        <option>Light</option>
+        <option>Dark</option>
+      </select>
+    </header>
+    <div id="error" role="alert" hidden></div>
+    <main tabindex="-1"></main>
+    <div class="sr" id="speak" role="status"></div>
+    <dialog aria-labelledby="modalTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <section id="inside"></section>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
