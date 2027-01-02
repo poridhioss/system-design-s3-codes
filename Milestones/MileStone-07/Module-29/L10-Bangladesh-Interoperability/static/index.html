@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Goli’r Nashta · Payment counter</title>
+    <link rel="stylesheet" href="/counter.css" />
+    <script type="module" src="/counter.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="48" height="47" viewBox="0 0 50 50" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none">
+              <path d="M7 20H38Q37 39 23 39T7 20Z" fill="#e8ac4f" />
+              <path d="M39 22Q52 19 44 30L36 32M5 43H42M17 14Q12 9 18 4M26 14Q22 10 27 5" />
+            </g>
+          </svg>
+          <div>Goli’r Nashta<small>Old Dhaka · Payment simulator</small></div>
+        </div>
+        <div class="tools">
+          <button id="edit" class="simple">Edit order</button>
+          <button id="reset" class="simple" aria-label="Reset run">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+              <path
+                d="M3 10a9 9 0 1 1 1 7M3 3v7h7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              /></svg
+            ><span>Reset</span>
+          </button>
+          <label class="theme"
+            ><span class="sr">Theme</span
+            ><select id="theme">
+              <option>System</option>
+              <option>Light</option>
+              <option>Dark</option>
+            </select></label
+          >
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1 id="question">Did the restaurant get paid?</h1>
+        <label class="case"
+          >Experiment<select id="case">
+            <optgroup label="Bangla QR">
+              <option value="alert">Silent merchant phone</option>
+              <option value="normal">Normal payment</option>
+              <option value="lost">Missing bank reply</option>
+              <option value="second">Second inquiry</option>
+              <option value="failure">Confirmed failure</option>
+              <option value="blind">Blind investigation</option>
+              <option value="mismatch">Wrong merchant</option>
+              <option value="bound">Two identical bills</option>
+            </optgroup>
+            <optgroup label="NPSB transfer">
+              <option value="transfer">Send to Sami</option>
+              <option value="mistake">Mistaken destination</option>
+              <option value="unavailable">Unavailable institution</option>
+            </optgroup>
+            <optgroup label="Clearing">
+              <option value="clean">Net settlement</option>
+              <option value="altered">Two incorrect amounts</option>
+            </optgroup>
+          </select></label
+        >
+      </div>
+      <div id="error" role="alert" hidden><span></span> <button id="retry">Retry</button></div>
+      <div class="workspace">
+        <section class="shop" aria-label="Payment counter">
+          <div class="art">
+            <div class="sign"><span lang="bn">গলির নাশতা</span><small>Goli’r Nashta</small></div>
+            <div class="bubble">
+              <span lang="bn" id="bn">নাশতা রেডি, আপা!</span
+              ><small id="en">“Breakfast is ready!”</small>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="speaker"></div>
+            <div class="screen">
+              <div class="wallet">
+                <strong id="owner">Mina’s wallet</strong><span id="balance"></span>
+              </div>
+              <div id="screen"></div>
+              <div id="feedback" role="status">Connecting to the payment service…</div>
+              <button class="primary" id="operate" disabled>Connecting…</button>
+            </div>
+          </div>
+        </section>
+        <section class="desk" aria-labelledby="trail">
+          <div class="deskhead">
+            <h2 id="trail" tabindex="-1">Payment trail</h2>
+            <button class="simple" id="refresh" aria-label="Refresh records">Refresh</button>
+          </div>
+          <label class="role"
+            >Viewing as<select id="role">
+              <option value="payer">Payer</option>
+              <option value="issuer">Issuer</option>
+              <option value="switch">NPSB switch</option>
+              <option value="acquirer">Acquirer</option>
+              <option value="merchant">Merchant</option>
+              <option value="settlement">Settlement desk</option>
+              <option value="audit">Full audit</option>
+            </select></label
+          >
+          <div id="panel"></div>
+          <div id="message" role="status"></div>
+          <div id="actions"></div>
+          <div id="history"></div>
+        </section>
+      </div>
+      <div class="foot">
+        <span id="route"></span><button id="configure" class="text">Change setup</button
+        ><span class="space"></span><span>Simulated accounts · No real payments</span>
+      </div>
+    </main>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form id="order">
+        <h2 id="settings-title">Set up your experiment</h2>
+        <label
+          >Payer name<input id="name" maxlength="22" required autocomplete="off" value="Mina"
+        /></label>
+        <label
+          >Breakfast<select id="meal">
+            <option value="12000">Paratha, egg &amp; tea · ৳120</option>
+            <option value="9000">Paratha &amp; tea · ৳90</option>
+            <option value="16000">Double paratha, egg &amp; tea · ৳160</option>
+          </select></label
+        >
+        <label
+          >Merchant QR<select id="qr">
+            <option value="static">Reusable · Enter amount</option>
+            <option value="dynamic">Dynamic · Amount only</option>
+            <option value="bound">Dynamic · Verified bill link</option>
+          </select></label
+        >
+        <label
+          >Receiving institution<select id="destination">
+            <option value="external">Different institution</option>
+            <option value="same">Same institution</option>
+            <option value="unavailable">Unavailable</option>
+          </select></label
+        >
+        <p id="setupInfo"></p>
+        <div class="row">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary">Start new run</button>
+        </div>
+      </form>
+    </dialog>
+    <noscript>The payment counter needs JavaScript to contact the local service.</noscript>
+  </body>
+</html>
